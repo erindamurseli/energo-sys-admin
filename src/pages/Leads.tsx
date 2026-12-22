@@ -34,7 +34,7 @@ export function Leads() {
         {!data && !error && <Loading />}
         {data?.items.length === 0 && (
           <p className="px-5 py-12 text-center text-muted">
-            {search ? `Asnjë rezultat për “${search}”.` : status === 'all' ? 'Ende nuk ka kërkesa. Do të shfaqen këtu kur të lidhet formulari i kontaktit.' : 'Nuk ka kërkesa këtu.'}
+            {search ? `Asnjë rezultat për “${search}”.` : status === 'all' ? 'Ende nuk ka kërkesa. Ato që vijnë nga formulari i kontaktit shfaqen këtu.' : 'Nuk ka kërkesa këtu.'}
           </p>
         )}
         {data && data.items.length > 0 && (

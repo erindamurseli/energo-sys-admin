@@ -34,7 +34,7 @@ export function Dashboard() {
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_17rem]">
         <Panel title="Kërkesat e fundit" aside={<Link to="/kerkesat" className="text-sm font-semibold text-accent hover:underline">Shiko të gjitha</Link>}>
           {recentLeads.length === 0 ? (
-            <p className="px-5 py-10 text-center text-muted">Ende nuk ka kërkesa. Do të shfaqen këtu kur të lidhet formulari i kontaktit.</p>
+            <p className="px-5 py-10 text-center text-muted">Ende nuk ka kërkesa. Ato që vijnë nga formulari i kontaktit shfaqen këtu.</p>
           ) : (
             <table className="w-full text-left">
               <thead className="border-b border-line text-sm text-muted max-md:sr-only">
