@@ -73,6 +73,8 @@ export interface MediaItem {
   illustrative: boolean;
   widths: number[];
   createdAt: string;
+  /** Added in the panel, so it can be deleted there. */
+  uploaded: boolean;
 }
 
 export interface MediaDetails extends MediaItem {

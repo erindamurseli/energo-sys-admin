@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MAX_FILE_TEXT, UPLOAD_WIDTHS } from './photo-sizes.ts';
 
 /** Validation shared by the panel (instant messages) and the API (the actual gate). */
 
@@ -155,6 +156,23 @@ export const leadUpdateSchema = z
   .refine((value) => Object.keys(value).length > 0);
 
 export const mediaUpdateSchema = z.strictObject({ alt: required(200), illustrative: z.boolean() });
+/** A photo that the browser has already resized (src/lib/photo.ts). `data` is base64. */
+export const mediaUploadSchema = mediaUpdateSchema.extend({
+  fileName: required(200),
+  width: z.number().int().min(1).max(30_000),
+  height: z.number().int().min(1).max(30_000),
+  transparent: z.boolean(),
+  files: z
+    .array(
+      z.strictObject({
+        name: z.string().max(20),
+        type: z.enum(['image/webp', 'image/jpeg', 'image/png']),
+        data: z.string().max(MAX_FILE_TEXT).regex(/^[A-Za-z0-9+/]+={0,2}$/),
+      }),
+    )
+    .max(UPLOAD_WIDTHS.length + 1),
+});
+export type MediaUpload = z.output<typeof mediaUploadSchema>;
 
 const link = optional(300).refine((value) => value === null || /^https:\/\/[^\s]+$/.test(value), 'Linku duhet të fillojë me https://');
 export const settingsSchema = z.strictObject({

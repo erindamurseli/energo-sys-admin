@@ -27,14 +27,60 @@ it('shows photos from the website, where every file exists', async () => {
   expect((await send('GET', '/media/nope/thumb')).status).toBe(404);
 });
 
-it('refuses uploads and deletes while there is no photo storage', async () => {
-  const form = new FormData();
-  form.set('file', new File(['foto'], 'foto.jpg', { type: 'image/jpeg' }));
-  form.set('alt', 'Kamera në hyrje');
-  for (const refused of [await send('POST', '/media', { body: form }), await send('DELETE', '/media/kamera-sigurie')]) {
-    expect([refused.status, refused.data.error.code]).toEqual([503, 'media_read_only']);
-  }
+const base64 = (start: string) => btoa(start.padEnd(48, '\0'));
+const WEBP = base64('RIFF\0\0\0\0WEBPVP8 ');
+const JPEG = base64('\xff\xd8\xff\xe0');
+/** What the browser sends after resizing a photo of this width. */
+const upload = (width = 2400, changes: object = {}) => ({
+  fileName: 'Kamera në Hyrje!.JPG', width, height: 1600, transparent: false, alt: 'Kamera në hyrje', illustrative: false,
+  files: [
+    ...[480, 850, 1400].filter((step) => step < width).concat(width).slice(0, 3).map((step) => ({ name: `${step}.webp`, type: 'image/webp', data: WEBP })),
+    { name: 'og.jpg', type: 'image/jpeg', data: JPEG },
+  ],
+  ...changes,
+});
+
+it('saves a photo from the computer, keeps it while it is used, then deletes it with its files', async () => {
+  const { status, data } = await send('POST', '/media', { body: upload() });
+  expect(status, JSON.stringify(data)).toBe(201);
+  expect(data.id).toMatch(/^kamera-ne-hyrje-[0-9a-f]{8}$/);
+  expect(data).toMatchObject({ width: 2400, widths: [480, 850, 1400], uploaded: true, illustrative: false });
+  const files = `SELECT count(*) AS n FROM media_files WHERE media_id = '${data.id}'`;
+  expect(await count(files)).toBe(4);
+  expect((await send('GET', `/media/${data.id}/thumb`)).headers.get('location')).toBe(`${env.SITE_URL}/media/${data.id}/480.webp`);
+
+  await env.DB.prepare('UPDATE projects SET cover_media_id = ? WHERE id = 1').bind(data.id).run();
+  expect((await send('DELETE', `/media/${data.id}`)).data.error.code).toBe('in_use');
+  await env.DB.prepare("UPDATE projects SET cover_media_id = 'kamera-sigurie' WHERE id = 1").run();
+  expect((await send('DELETE', `/media/${data.id}`)).status).toBe(204);
+  expect(await count(files)).toBe(0);
+});
+
+it('stores a small photo at its own width', async () => {
+  const { data } = await send('POST', '/media', { body: upload(300) });
+  expect(data.widths).toEqual([300]);
+  expect((await send('DELETE', `/media/${data.id}`)).status).toBe(204);
+});
+
+it('refuses anything that is not a complete, real photo', async () => {
+  const { files } = upload();
+  const html = btoa('<html><script>alert(1)</script></html>');
+  const wrong = [
+    { files: files.slice(1) },
+    { files: [{ ...files[0], data: html }, ...files.slice(1)] },
+    { files: [{ ...files[0], type: 'image/svg+xml' }, ...files.slice(1)] },
+    { files: [{ ...files[0], name: '../x.webp' }, ...files.slice(1)] },
+    { files: [{ ...files[0], data: 'nuk është base64' }, ...files.slice(1)] },
+    { alt: ' ' },
+  ];
+  for (const changes of wrong) expect((await send('POST', '/media', { body: upload(2400, changes) })).status, JSON.stringify(changes)).toBe(422);
+  expect((await send('POST', '/media', { body: upload(2400, { fileName: 'a'.repeat(8_000_000) }) })).status).toBe(413);
+  expect((await send('POST', '/media', { body: upload(), headers: { Cookie: null } })).status).toBe(401);
   expect(await count('SELECT count(*) AS n FROM media')).toBe(17);
+});
+
+it('never deletes a photo that belongs to the website', async () => {
+  expect((await send('DELETE', '/media/kamera-sigurie')).data.error.code).toBe('built_in');
 });
 
 it('knows where every photo is used', async () => {

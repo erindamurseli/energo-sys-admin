@@ -1,22 +1,76 @@
-import { ImagePlus, Info } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { ImagePlus, Upload } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { sq } from '../i18n/sq.ts';
-import { useLoad } from '../lib/api.ts';
+import { fieldErrors, mediaUpdateSchema } from '../../shared/schemas.ts';
+import { api, messageOf, RequestError, useLoad } from '../lib/api.ts';
 import { thumbnail } from '../lib/format.ts';
+import { preparePhoto } from '../lib/photo.ts';
 import type { MediaItem } from '../lib/types.ts';
 import { Dialog } from './Dialog.tsx';
-import { FieldError, move, RowControls } from './fields.tsx';
+import { CheckField, ErrorsContext, FieldError, move, RowControls, TextField } from './fields.tsx';
 import { SearchBox } from './SearchBox.tsx';
 import { Button, LoadError, Loading, Pagination } from './ui.tsx';
 
-/** Search and grid, shared by the picker and the Media page. */
-export function MediaBrowser({ onSelect, version = 0 }: { onSelect: (item: MediaItem) => void; /** Change it to load the list again. */ version?: number }) {
+/** Details of a photo chosen from the computer. It is resized here, so only small files are sent. */
+function UploadForm({ file, action, onUploaded, onCancel }: { file: File; action: string; onUploaded: (item: MediaItem) => void; onCancel: () => void }) {
+  const [preview, setPreview] = useState<string>();
+  const [alt, setAlt] = useState('');
+  const [illustrative, setIllustrative] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isSending, setIsSending] = useState(false);
+  useEffect(() => {
+    const url = URL.createObjectURL(file);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+
+  async function upload() {
+    const checked = mediaUpdateSchema.safeParse({ alt, illustrative });
+    if (!checked.success) return setErrors(fieldErrors(checked.error));
+    setErrors({});
+    setIsSending(true);
+    try {
+      onUploaded(await api<MediaItem>('POST', '/media', { ...(await preparePhoto(file)), ...checked.data }));
+    } catch (error) {
+      setErrors({ file: messageOf(error), ...(error instanceof RequestError ? error.fields : {}) });
+      setIsSending(false);
+    }
+  }
+
+  return (
+    <ErrorsContext value={errors}>
+      <div className="grid gap-5 border-b border-line bg-canvas p-5 md:grid-cols-[16rem_minmax(0,1fr)]">
+        <div>
+          <img src={preview} alt="" className="aspect-[3/2] w-full rounded-md border border-line bg-white object-contain" />
+          <p className="mt-2 text-sm wrap-anywhere text-muted">{file.name}</p>
+          <FieldError name="file" />
+        </div>
+        <div className="space-y-4">
+          <TextField name="alt" label="Përshkrimi i fotos" max={200} value={alt} onChange={setAlt} hint="Çfarë shihet në foto. E lexojnë Google dhe personat që nuk shohin." />
+          <CheckField label="Foto ilustruese" hint="Shënojeni kur fotoja nuk është nga puna juaj." checked={illustrative} onChange={setIllustrative} />
+          <div className="flex flex-wrap items-center gap-3">
+            <Button variant="primary" disabled={isSending} onClick={upload}>{isSending ? 'Duke u ruajtur…' : action}</Button>
+            <Button disabled={isSending} onClick={onCancel}>{sq.actions.cancel}</Button>
+          </div>
+        </div>
+      </div>
+    </ErrorsContext>
+  );
+}
+
+/** Search, upload and grid, shared by the picker and the Media page. */
+export function MediaBrowser({ onSelect, onUploaded, uploadAction, version = 0 }: { onSelect: (item: MediaItem) => void; onUploaded: (item: MediaItem) => void; /** Label of the button that saves a new photo. */ uploadAction: string; /** Change it to load the list again. */ version?: number }) {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
+  const [file, setFile] = useState<File | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
   const { data, error, reload } = useLoad<{ items: MediaItem[]; total: number; pageSize: number }>(`/media?${new URLSearchParams({ search, page: String(page) })}`);
   useEffect(() => {
     if (version) reload();
   }, [version, reload]);
+  // Deleting the only photo on the last page would otherwise leave an empty page.
+  const lastPage = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : page;
+  if (page > lastPage) setPage(lastPage);
   const searchFor = useCallback((value: string) => {
     setSearch(value);
     setPage(1);
@@ -25,11 +79,34 @@ export function MediaBrowser({ onSelect, version = 0 }: { onSelect: (item: Media
     <>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
         <SearchBox label="Kërko foto" value={search} onChange={searchFor} />
+        <Button variant="primary" onClick={() => fileInput.current?.click()}>
+          <Upload size={16} aria-hidden /> Ngarko nga kompjuteri
+        </Button>
+        <input
+          ref={fileInput}
+          type="file"
+          accept="image/*"
+          hidden
+          onChange={(event) => {
+            const chosen = event.target.files?.[0];
+            if (chosen) setFile(chosen);
+            // Lets the same file be chosen again.
+            event.target.value = '';
+          }}
+        />
       </div>
-      <p className="flex gap-2 border-b border-line bg-canvas px-5 py-3 text-sm text-muted">
-        <Info size={16} aria-hidden className="mt-0.5 shrink-0" />
-        {sq.mediaReadOnly}
-      </p>
+      {file && (
+        <UploadForm
+          key={`${file.name}-${file.lastModified}-${file.size}`}
+          file={file}
+          action={uploadAction}
+          onCancel={() => setFile(null)}
+          onUploaded={(item) => {
+            setFile(null);
+            onUploaded(item);
+          }}
+        />
+      )}
       <div className="space-y-5 p-5">
         {error && <LoadError message={error} onRetry={reload} />}
         {!data && !error && <Loading />}
@@ -54,7 +131,10 @@ export function MediaBrowser({ onSelect, version = 0 }: { onSelect: (item: Media
 function MediaPicker({ onPick, onClose }: { onPick: (id: string) => void; onClose: () => void }) {
   return (
     <Dialog title="Zgjidhni foton" wide onClose={onClose}>
-      <MediaBrowser onSelect={(item) => onPick(item.id)} />
+      {/* A steady height: the upload button must not move while the photos load. */}
+      <div className="min-h-[80dvh]">
+        <MediaBrowser uploadAction="Përdor këtë foto" onSelect={(item) => onPick(item.id)} onUploaded={(item) => onPick(item.id)} />
+      </div>
     </Dialog>
   );
 }

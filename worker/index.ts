@@ -30,7 +30,8 @@ app.use(async (c, next) => {
   if (!c.res.headers.has('Cache-Control')) c.header('Cache-Control', 'no-store');
 });
 app.use(sameOriginWrites);
-app.use(jsonLimit);
+// A photo upload has its own, larger limit.
+app.use((c, next) => (c.req.path === '/api/media' ? next() : jsonLimit(c, next)));
 
 // Login and logout work without a session; everything after this line needs one.
 app.route('/auth', auth);
