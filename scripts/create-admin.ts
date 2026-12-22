@@ -55,21 +55,30 @@ if (!checked.success || problems.length) {
 }
 
 const user = checked.data;
+const passwordHash = await hashPassword(user.password);
 const batch = [
   {
     sql: `INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, 'admin')
           ON CONFLICT (email) DO UPDATE SET name = excluded.name, password_hash = excluded.password_hash, role = 'admin', is_active = 1,
             updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')`,
-    params: [user.name, user.email, await hashPassword(user.password)],
+    params: [user.name, user.email, passwordHash],
   },
   { sql: 'DELETE FROM sessions WHERE user_id = (SELECT id FROM users WHERE email = ?)', params: [user.email] },
+  // Read back, so the message below is about what the database holds.
+  { sql: "SELECT count(*) FROM users WHERE email = ? AND password_hash = ? AND role = 'admin' AND is_active = 1", params: [user.email, passwordHash] },
 ];
 const { status, stderr, stdout } = spawnSync(process.execPath, [path('../node_modules/cf/bin/cf'), 'd1', 'raw', database, ...target, '--batch', JSON.stringify(batch)], {
   cwd: path('..'),
   encoding: 'utf8',
 });
-if (status !== 0) {
+let isSaved = false;
+try {
+  isSaved = status === 0 && JSON.parse(stdout).at(-1).results.rows[0][0] === 1;
+} catch {
+  // Not the expected answer, so not saved as far as we know.
+}
+if (!isSaved) {
   console.error(`\nNuk u ruajt:\n${stderr || stdout}`);
   process.exit(1);
 }
-console.log(`\nU ruajt. Tani mund të hyni në panel me ${user.email}.`);
+console.log(`\nU ruajt dhe u kontrollua në databazën ${isRemote ? 'ONLINE' : 'lokale'}. Tani mund të hyni në panel me ${user.email}.`);

@@ -1,5 +1,6 @@
 import { beforeAll, expect, it } from 'vitest';
 import { count, env, photoFiles, prepareDatabase, send } from './client.ts';
+import headers from '../public/_headers?raw';
 
 beforeAll(prepareDatabase);
 
@@ -40,4 +41,10 @@ it('knows where every photo is used', async () => {
   for (const { id } of await listed()) {
     expect((await send('GET', `/media/${id}`)).data.usedIn.length, id).toBeGreaterThan(0);
   }
+});
+
+// The photos are redirected to the website, and the browser checks the address after the redirect too.
+it('lets the browser load photos from the website', () => {
+  const images = headers.match(/img-src ([^;]+)/)?.[1]?.split(' ');
+  expect(images).toContain(new URL(env.SITE_URL).origin);
 });
