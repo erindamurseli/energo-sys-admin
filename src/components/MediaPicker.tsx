@@ -7,7 +7,7 @@ import { thumbnail } from '../lib/format.ts';
 import { preparePhoto } from '../lib/photo.ts';
 import type { MediaItem } from '../lib/types.ts';
 import { Dialog } from './Dialog.tsx';
-import { CheckField, ErrorsContext, FieldError, move, RowControls, TextField } from './fields.tsx';
+import { ErrorsContext, FieldError, move, RowControls, TextField } from './fields.tsx';
 import { SearchBox } from './SearchBox.tsx';
 import { Button, LoadError, Loading, Pagination } from './ui.tsx';
 
@@ -15,7 +15,6 @@ import { Button, LoadError, Loading, Pagination } from './ui.tsx';
 function UploadForm({ file, action, onUploaded, onCancel }: { file: File; action: string; onUploaded: (item: MediaItem) => void; onCancel: () => void }) {
   const [preview, setPreview] = useState<string>();
   const [alt, setAlt] = useState('');
-  const [illustrative, setIllustrative] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSending, setIsSending] = useState(false);
   useEffect(() => {
@@ -25,7 +24,7 @@ function UploadForm({ file, action, onUploaded, onCancel }: { file: File; action
   }, [file]);
 
   async function upload() {
-    const checked = mediaUpdateSchema.safeParse({ alt, illustrative });
+    const checked = mediaUpdateSchema.safeParse({ alt });
     if (!checked.success) return setErrors(fieldErrors(checked.error));
     setErrors({});
     setIsSending(true);
@@ -47,7 +46,6 @@ function UploadForm({ file, action, onUploaded, onCancel }: { file: File; action
         </div>
         <div className="space-y-4">
           <TextField name="alt" label="Përshkrimi i fotos" max={200} value={alt} onChange={setAlt} hint="Çfarë shihet në foto. E lexojnë Google dhe personat që nuk shohin." />
-          <CheckField label="Foto ilustruese" hint="Shënojeni kur fotoja nuk është nga puna juaj." checked={illustrative} onChange={setIllustrative} />
           <div className="flex flex-wrap items-center gap-3">
             <Button variant="primary" disabled={isSending} onClick={upload}>{isSending ? 'Duke u ruajtur…' : action}</Button>
             <Button disabled={isSending} onClick={onCancel}>{sq.actions.cancel}</Button>
@@ -117,7 +115,6 @@ export function MediaBrowser({ onSelect, onUploaded, uploadAction, version = 0 }
               <button type="button" onClick={() => onSelect(item)} className="group block w-full text-left">
                 <img src={thumbnail(item.id)} alt="" loading="lazy" className="aspect-[3/2] w-full rounded-md border border-line object-cover transition-opacity group-hover:opacity-80" />
                 <span className="mt-2 line-clamp-2 text-sm">{item.alt}</span>
-                {item.illustrative && <span className="text-sm text-muted">Foto ilustruese</span>}
               </button>
             </li>
           ))}

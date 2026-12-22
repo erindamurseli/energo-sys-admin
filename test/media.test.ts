@@ -10,10 +10,10 @@ it('lists, searches and edits the existing photos', async () => {
   const { data } = await send('GET', '/media');
   expect(data.total).toBe(17);
   const { id } = data.items[0];
-  const saved = await send('PATCH', `/media/${id}`, { body: { alt: 'Tekst i ri', illustrative: false } });
-  expect(saved.data).toMatchObject({ alt: 'Tekst i ri', illustrative: false });
+  const saved = await send('PATCH', `/media/${id}`, { body: { alt: 'Tekst i ri' } });
+  expect(saved.data).toMatchObject({ alt: 'Tekst i ri' });
   expect((await send('GET', '/media?search=tekst')).data.total).toBe(1);
-  expect((await send('PATCH', `/media/${id}`, { body: { alt: ' ', illustrative: false } })).data.error.fields).toHaveProperty('alt');
+  expect((await send('PATCH', `/media/${id}`, { body: { alt: ' ' } })).data.error.fields).toHaveProperty('alt');
 });
 
 it('shows photos from the website, where every file exists', async () => {
@@ -32,7 +32,7 @@ const WEBP = base64('RIFF\0\0\0\0WEBPVP8 ');
 const JPEG = base64('\xff\xd8\xff\xe0');
 /** What the browser sends after resizing a photo of this width. */
 const upload = (width = 2400, changes: object = {}) => ({
-  fileName: 'Kamera në Hyrje!.JPG', width, height: 1600, transparent: false, alt: 'Kamera në hyrje', illustrative: false,
+  fileName: 'Kamera në Hyrje!.JPG', width, height: 1600, transparent: false, alt: 'Kamera në hyrje',
   files: [
     ...[480, 850, 1400].filter((step) => step < width).concat(width).slice(0, 3).map((step) => ({ name: `${step}.webp`, type: 'image/webp', data: WEBP })),
     { name: 'og.jpg', type: 'image/jpeg', data: JPEG },
@@ -44,7 +44,7 @@ it('saves a photo from the computer, keeps it while it is used, then deletes it 
   const { status, data } = await send('POST', '/media', { body: upload() });
   expect(status, JSON.stringify(data)).toBe(201);
   expect(data.id).toMatch(/^kamera-ne-hyrje-[0-9a-f]{8}$/);
-  expect(data).toMatchObject({ width: 2400, widths: [480, 850, 1400], uploaded: true, illustrative: false });
+  expect(data).toMatchObject({ width: 2400, widths: [480, 850, 1400], uploaded: true });
   const files = `SELECT count(*) AS n FROM media_files WHERE media_id = '${data.id}'`;
   expect(await count(files)).toBe(4);
   expect((await send('GET', `/media/${data.id}/thumb`)).headers.get('location')).toBe(`${env.SITE_URL}/media/${data.id}/480.webp`);

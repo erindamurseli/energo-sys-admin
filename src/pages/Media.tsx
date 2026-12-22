@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { fieldErrors, mediaUpdateSchema } from '../../shared/schemas.ts';
 import { Dialog } from '../components/Dialog.tsx';
 import { useFeedback } from '../components/Feedback.tsx';
-import { CheckField, ErrorsContext, TextField } from '../components/fields.tsx';
+import { ErrorsContext, TextField } from '../components/fields.tsx';
 import { MediaBrowser } from '../components/MediaPicker.tsx';
 import { Button, LoadError, Loading, Panel } from '../components/ui.tsx';
 import { sq } from '../i18n/sq.ts';
@@ -16,7 +16,6 @@ const usePaths = { project: '/projektet', post: '/blogu', service: '/sherbimet',
 function Details({ item, onClose, onChanged }: { item: MediaDetails; onClose: () => void; onChanged: () => void }) {
   const { notify, confirm } = useFeedback();
   const [alt, setAlt] = useState(item.alt);
-  const [illustrative, setIllustrative] = useState(item.illustrative);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = useState(false);
 
@@ -33,7 +32,7 @@ function Details({ item, onClose, onChanged }: { item: MediaDetails; onClose: ()
     }
   }
   function save() {
-    const checked = mediaUpdateSchema.safeParse({ alt, illustrative });
+    const checked = mediaUpdateSchema.safeParse({ alt });
     if (!checked.success) return setErrors(fieldErrors(checked.error));
     void run(() => api('PATCH', `/media/${item.id}`, checked.data), 'U ruajt.');
   }
@@ -50,7 +49,6 @@ function Details({ item, onClose, onChanged }: { item: MediaDetails; onClose: ()
         <img src={`/api/media/${item.id}/${preview}.webp`} alt={item.alt} width={item.width} height={item.height} className="h-auto max-h-[60dvh] w-full rounded-md border border-line bg-canvas object-contain" />
         <div className="space-y-5">
           <TextField name="alt" label="Përshkrimi i fotos" multiline rows={2} max={200} value={alt} onChange={setAlt} hint="Vlen kudo ku përdoret fotoja." />
-          <CheckField label="Foto ilustruese" hint="Shënojeni kur fotoja nuk është nga puna juaj." checked={illustrative} onChange={setIllustrative} />
           <div className="flex flex-wrap items-center gap-4">
             <Button variant="primary" disabled={isSaving} onClick={save}>{sq.actions.save}</Button>
             {item.uploaded && item.usedIn.length === 0 && (

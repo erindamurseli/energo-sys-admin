@@ -56,7 +56,7 @@ async function toFile(canvas: HTMLCanvasElement, name: string, type: 'image/webp
  * Makes every size the website needs, in the browser. The original never leaves the computer,
  * and hidden data in it, such as the GPS position, is dropped.
  */
-export async function preparePhoto(file: File): Promise<Omit<MediaUpload, 'alt' | 'illustrative'>> {
+export async function preparePhoto(file: File): Promise<Omit<MediaUpload, 'alt'>> {
   if (file.size > MAX_FILE) throw new Error('Fotoja është më e madhe se 40 MB.');
   const source = await createImageBitmap(file).catch(() => {
     throw new Error('Ky skedar nuk hapet si foto. Përdorni JPG, PNG, WebP ose AVIF.');

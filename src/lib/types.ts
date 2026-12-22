@@ -70,7 +70,6 @@ export interface MediaItem {
   width: number;
   height: number;
   alt: string;
-  illustrative: boolean;
   widths: number[];
   createdAt: string;
   /** Added in the panel, so it can be deleted there. */

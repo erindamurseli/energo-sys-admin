@@ -155,7 +155,7 @@ export const leadUpdateSchema = z
   .partial()
   .refine((value) => Object.keys(value).length > 0);
 
-export const mediaUpdateSchema = z.strictObject({ alt: required(200), illustrative: z.boolean() });
+export const mediaUpdateSchema = z.strictObject({ alt: required(200) });
 /** A photo that the browser has already resized (src/lib/photo.ts). `data` is base64. */
 export const mediaUploadSchema = mediaUpdateSchema.extend({
   fileName: required(200),

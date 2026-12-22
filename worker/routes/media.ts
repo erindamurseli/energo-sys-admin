@@ -8,12 +8,11 @@ import { ApiFailure, invalid, notFound } from '../errors.ts';
 import { readJson, readQuery } from '../input.ts';
 
 const columns = `id, file_name AS fileName, mime_type AS mimeType, width, height, size_bytes AS sizeBytes,
-  widths, alt, illustrative, transparent, created_at AS createdAt,
+  widths, alt, transparent, created_at AS createdAt,
   EXISTS (SELECT 1 FROM media_files WHERE media_id = media.id) AS uploaded FROM media`;
 const fromRow = (row: Record<string, unknown>) => ({
   ...row,
   widths: JSON.parse(row.widths as string),
-  illustrative: row.illustrative === 1,
   transparent: row.transparent === 1,
   uploaded: row.uploaded === 1,
 });
@@ -101,10 +100,10 @@ export const media = new Hono<AppEnv>()
       const size = photo.files.reduce((total, { data }) => total + Math.floor((data.length * 3) / 4), 0);
       await transact(c.env.DB, [
         c.env.DB.prepare(
-          'INSERT INTO media (id, file_name, mime_type, width, height, size_bytes, widths, alt, illustrative, transparent) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          'INSERT INTO media (id, file_name, mime_type, width, height, size_bytes, widths, alt, transparent) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
         ).bind(
           id, photo.fileName, photo.files[0]!.type, photo.width, photo.height, size,
-          JSON.stringify(widths), photo.alt, Number(photo.illustrative), Number(photo.transparent),
+          JSON.stringify(widths), photo.alt, Number(photo.transparent),
         ),
         ...photo.files.map(({ name, type, data }) =>
           c.env.DB.prepare('INSERT INTO media_files (media_id, name, mime_type, data) VALUES (?, ?, ?, ?)').bind(id, name, type, data),
@@ -129,8 +128,8 @@ export const media = new Hono<AppEnv>()
     const input = await readJson(c, mediaUpdateSchema);
     await loadMedia(c.env.DB, id);
     await transact(c.env.DB, [
-      c.env.DB.prepare('UPDATE media SET alt = ?, illustrative = ? WHERE id = ?').bind(input.alt, Number(input.illustrative), id),
-      audit(c, 'update', 'media', id, { alt: input.alt, illustrative: input.illustrative }),
+      c.env.DB.prepare('UPDATE media SET alt = ? WHERE id = ?').bind(input.alt, id),
+      audit(c, 'update', 'media', id, { alt: input.alt }),
     ]);
     return c.json(await loadMedia(c.env.DB, id));
   })
