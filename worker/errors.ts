@@ -25,6 +25,9 @@ export function fromDatabase(error: unknown): unknown {
   if (message.includes('UNIQUE constraint failed') && message.includes('slug')) {
     return invalid({ slug: 'Kjo adresë përdoret tashmë, ndoshta nga një artikull në kosh.' });
   }
+  if (message.includes('UNIQUE constraint failed: users.email')) {
+    return invalid({ email: 'Ky email përdoret nga një përdorues tjetër.' });
+  }
   if (message.includes('FOREIGN KEY constraint failed')) {
     return new ApiFailure(409, 'in_use', 'Ky element përdoret diku ose nuk ekziston më.');
   }

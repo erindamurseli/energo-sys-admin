@@ -4,6 +4,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router';
 import { FeedbackProvider } from './components/Feedback.tsx';
 import './index.css';
 import { AppLayout } from './layout/AppLayout.tsx';
+import { SessionGate } from './layout/SessionGate.tsx';
 import { ContentList } from './pages/ContentList.tsx';
 import { Dashboard } from './pages/Dashboard.tsx';
 import { LeadDetail } from './pages/LeadDetail.tsx';
@@ -18,6 +19,7 @@ import { ServiceEdit } from './pages/ServiceEdit.tsx';
 import { Services } from './pages/Services.tsx';
 import { Settings } from './pages/Settings.tsx';
 import { Taxonomy } from './pages/Taxonomy.tsx';
+import { Users } from './pages/Users.tsx';
 
 const titled = (title: string) => ({ title });
 
@@ -25,7 +27,9 @@ const router = createBrowserRouter([
   {
     element: (
       <FeedbackProvider>
-        <AppLayout />
+        <SessionGate>
+          <AppLayout />
+        </SessionGate>
       </FeedbackProvider>
     ),
     errorElement: <CrashScreen />,
@@ -48,6 +52,7 @@ const router = createBrowserRouter([
       { path: '/kerkesat/:id', element: <LeadDetail />, handle: titled('Kërkesa') },
       { path: '/media', element: <Media />, handle: titled('Media') },
       { path: '/cilesimet', element: <Settings />, handle: titled('Cilësimet') },
+      { path: '/perdoruesit', element: <Users />, handle: titled('Përdoruesit') },
       { path: '*', element: <NotFound />, handle: titled('Nuk u gjet') },
     ],
   },

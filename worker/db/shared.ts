@@ -34,17 +34,17 @@ export function versionGuard(db: D1Database, table: string, keyColumn: string, k
     .bind(key, version);
 }
 
-/** `entity` with a `{ slug }` key looks the new row's id up, for rows created in the same batch. */
+/** A `{ slug }` or `{ email }` key looks the new row's id up, for rows created in the same batch. */
 export function audit(
   c: AppContext,
   action: string,
-  entity: 'pages' | 'projects' | 'posts' | 'categories' | 'tags' | 'services' | 'leads' | 'media' | 'settings',
-  key: string | number | { slug: string },
+  entity: 'pages' | 'projects' | 'posts' | 'categories' | 'tags' | 'services' | 'leads' | 'media' | 'settings' | 'users',
+  key: string | number | { slug: string } | { email: string },
   details?: Record<string, unknown>,
 ) {
-  const lookup = typeof key === 'object';
-  const idExpression = lookup ? `(SELECT CAST(max(id) AS TEXT) FROM ${entity} WHERE slug = ?)` : '?';
+  const [column, value] = typeof key === 'object' ? Object.entries(key)[0]! : [null, String(key)];
+  const idExpression = column ? `(SELECT CAST(max(id) AS TEXT) FROM ${entity} WHERE ${column} = ?)` : '?';
   return c.env.DB.prepare(
     `INSERT INTO audit_log (actor_email, action, entity, entity_id, details) VALUES (?, ?, ?, ${idExpression}, ?)`,
-  ).bind(c.var.user.email, action, entity, lookup ? key.slug : String(key), details ? JSON.stringify(details) : null);
+  ).bind(c.var.user.email, action, entity, value, details ? JSON.stringify(details) : null);
 }

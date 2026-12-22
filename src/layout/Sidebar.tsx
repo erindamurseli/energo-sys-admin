@@ -1,16 +1,18 @@
 import { Link, NavLink, useLocation } from 'react-router';
 import logo from '../assets/logo-light.png';
+import { useSession } from '../lib/session.ts';
 import { navigation } from './navigation.ts';
 
 export function Sidebar() {
   const { pathname } = useLocation();
+  const { role } = useSession().me;
   return (
     <nav aria-label="Menyja kryesore" className="flex h-full flex-col overflow-y-auto bg-navy text-white">
       <Link to="/" className="flex h-20 shrink-0 items-center border-b border-white/10 px-5">
         <img src={logo} alt="Energo Sys, paneli" width={84} className="h-auto" />
       </Link>
       <ul className="py-3">
-        {navigation.map(({ to, label, icon: Icon, children }) => {
+        {navigation.filter((item) => !item.adminOnly || role === 'admin').map(({ to, label, icon: Icon, children }) => {
           const isOpen = to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(`${to}/`);
           return (
             <li key={to}>

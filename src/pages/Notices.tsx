@@ -13,6 +13,7 @@ function Notice({ title, text }: { title: string; text: string }) {
   );
 }
 
+export const AdminsOnly = () => <Notice title="Vetëm për administratorët" text="Nëse ju duhet kjo pjesë, kërkojani një administratori." />;
 export const NotFound = () => <Notice title="Faqja nuk u gjet" text="Kontrolloni adresën ose zgjidhni një pjesë nga menyja." />;
 
 export function CrashScreen() {

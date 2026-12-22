@@ -10,13 +10,13 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "check": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "admin:create": "node scripts/create-admin.ts"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",
     "@fontsource/titillium-web": "^5.3.1",
     "hono": "^5.0.5",
-    "jose": "^6.3.1",
     "lucide-react": "^1.95.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

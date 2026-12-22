@@ -53,10 +53,12 @@ const tones = {
   new: 'text-accent',
   in_progress: 'text-warning',
   closed: 'text-muted',
+  active: 'text-success',
+  disabled: 'text-muted',
 };
 
 export function StatusBadge({ status }: { status: keyof typeof tones }) {
-  const label = { ...sq.statusOne, ...sq.leadStatus }[status];
+  const label = { ...sq.statusOne, ...sq.leadStatus, ...sq.accountStatus }[status];
   return (
     <span className={`inline-flex items-center gap-2 whitespace-nowrap text-sm font-semibold ${tones[status]}`}>
       <span className="size-1.5 rounded-full bg-current" aria-hidden />

@@ -11,6 +11,7 @@ export const sq = {
     leads: 'Kërkesat / Oferta',
     media: 'Media',
     settings: 'Cilësimet',
+    users: 'Përdoruesit',
     allProjects: 'Të gjitha',
     allPosts: 'Të gjithë',
     addNew: 'Shto të ri',
@@ -20,6 +21,8 @@ export const sq = {
   status: { all: 'Të gjitha', published: 'Të publikuara', draft: 'Draft', trash: 'Koshi' },
   statusOne: { published: 'Publikuar', draft: 'Draft' },
   leadStatus: { new: 'E re', in_progress: 'Në proces', closed: 'Mbyllur' },
+  accountStatus: { active: 'Aktiv', disabled: 'Çaktivizuar' },
+  roles: { admin: 'Administrator', editor: 'Redaktor' },
   actions: {
     add: 'Shto',
     edit: 'Edito',

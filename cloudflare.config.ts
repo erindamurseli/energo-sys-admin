@@ -19,11 +19,9 @@ export default defineConfig(({ mode }) => ({
       SITE_URL: bindings.text(
         mode === 'development' ? 'http://localhost:4321' : 'https://energo-sys.erindamurseli.workers.dev',
       ),
-      // Empty until Cloudflare Access is set up. The API refuses every request until then.
-      ACCESS_TEAM_DOMAIN: bindings.text('' as string),
-      ACCESS_AUD: bindings.text('' as string),
-      // Signs in a local user on localhost. Never part of a production build.
-      DEV_USER_EMAIL: bindings.text(mode === 'development' ? 'lokal@energo-sys.test' : ''),
+      // Login attempts per minute: for one visitor, and for one account from anywhere.
+      LOGIN_LIMIT: bindings.rateLimit({ namespace: '1002', simple: { limit: 5, period: 60 } }),
+      ACCOUNT_LIMIT: bindings.rateLimit({ namespace: '1003', simple: { limit: 20, period: 60 } }),
     },
   },
 }));

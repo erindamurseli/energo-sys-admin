@@ -5,10 +5,6 @@ import type { AppEnv } from '../env.ts';
 import { readJson } from '../input.ts';
 import { leadColumns } from './leads.ts';
 
-export const me = new Hono<AppEnv>().get('/', (c) =>
-  c.json({ email: c.var.user.email, siteUrl: c.env.SITE_URL, logoutUrl: '/cdn-cgi/access/logout' }),
-);
-
 export const dashboard = new Hono<AppEnv>().get('/', async (c) => {
   const [counts, recent] = await c.env.DB.batch([
     c.env.DB.prepare(

@@ -1,9 +1,12 @@
-import { ExternalLink, FileText, FolderKanban, LogOut, Menu, Plus, UserRound } from 'lucide-react';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { ExternalLink, FileText, FolderKanban, KeyRound, LogOut, Menu, Plus, UserRound } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 import { sq } from '../i18n/sq.ts';
-import type { Me } from '../lib/types.ts';
+import { useFeedback } from '../components/Feedback.tsx';
 import { IconButton } from '../components/ui.tsx';
+import { api, messageOf } from '../lib/api.ts';
+import { useSession } from '../lib/session.ts';
+import { PasswordDialog } from './PasswordDialog.tsx';
 
 /** A <details> menu that also closes on Escape, on an outside click, and after a choice. */
 function Dropdown({ label, summary, children, className = '' }: { label: string; summary: ReactNode; children: ReactNode; className?: string }) {
@@ -38,9 +41,23 @@ function Dropdown({ label, summary, children, className = '' }: { label: string;
   );
 }
 
-const menuItem = 'flex min-h-10 items-center gap-3 px-4 hover:bg-canvas';
+const menuItem = 'flex w-full min-h-10 items-center gap-3 px-4 hover:bg-canvas';
 
-export function TopBar({ title, me, onOpenMenu }: { title: string; me: Me | undefined; onOpenMenu: () => void }) {
+export function TopBar({ title, onOpenMenu }: { title: string; onOpenMenu: () => void }) {
+  const { me } = useSession();
+  const { notify } = useFeedback();
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+
+  async function logOut() {
+    try {
+      await api('POST', '/auth/logout');
+      // A full reload also drops everything the panel had loaded.
+      location.assign('/');
+    } catch (error) {
+      notify(messageOf(error), 'error');
+    }
+  }
+
   return (
     <header className="sticky top-0 z-20 flex min-h-16 items-center gap-3 border-b border-line bg-white px-4 sm:px-6">
       <IconButton icon={Menu} label="Hap menynë" className="lg:hidden" onClick={onOpenMenu} />
@@ -53,22 +70,23 @@ export function TopBar({ title, me, onOpenMenu }: { title: string; me: Me | unde
           <FileText size={16} aria-hidden /> Artikull
         </Link>
       </Dropdown>
-      <a href={me?.siteUrl} target="_blank" rel="noreferrer" aria-label="Shiko faqen, hapet në skedë të re" className="inline-flex min-h-10 items-center gap-2 rounded-md px-2 font-semibold hover:text-accent">
+      <a href={me.siteUrl} target="_blank" rel="noreferrer" aria-label="Shiko faqen, hapet në skedë të re" className="inline-flex min-h-10 items-center gap-2 rounded-md px-2 font-semibold hover:text-accent">
         <ExternalLink size={17} aria-hidden /> <span className="hidden md:inline">Shiko faqen</span>
       </a>
-      <Dropdown label="Llogaria" className="px-2 hover:text-accent" summary={<UserRound size={19} aria-hidden />}>
+      <Dropdown label={`Llogaria: ${me.name}`} className="px-2 hover:text-accent" summary={<><UserRound size={19} aria-hidden /><span className="hidden max-w-40 truncate lg:inline">{me.name}</span></>}>
         <p className="border-b border-line px-4 pt-1 pb-3 text-sm">
-          <span className="block text-muted">Keni hyrë si</span>
-          <span className="font-semibold break-all">{me?.email}</span>
+          <span className="block font-semibold wrap-anywhere">{me.name}</span>
+          <span className="block break-all">{me.email}</span>
+          <span className="text-muted">{sq.roles[me.role]}</span>
         </p>
-        {import.meta.env.DEV ? (
-          <p className="px-4 pt-3 pb-1 text-sm text-muted">Dalja punon vetëm online.</p>
-        ) : (
-          <a href={me?.logoutUrl} className={`${menuItem} mt-2`}>
-            <LogOut size={16} aria-hidden /> Dil
-          </a>
-        )}
+        <button type="button" className={`${menuItem} mt-2`} onClick={() => setIsChangingPassword(true)}>
+          <KeyRound size={16} aria-hidden /> Ndrysho fjalëkalimin
+        </button>
+        <button type="button" className={menuItem} onClick={logOut}>
+          <LogOut size={16} aria-hidden /> Dil
+        </button>
       </Dropdown>
+      {isChangingPassword && <PasswordDialog onClose={() => setIsChangingPassword(false)} />}
     </header>
   );
 }

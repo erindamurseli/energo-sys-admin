@@ -1,4 +1,5 @@
 import type { ICONS, LIST_STATUSES, PostInput, ProjectInput, Status } from '../../shared/schemas.ts';
+import type { Role } from '../../shared/users.ts';
 
 export type Icon = (typeof ICONS)[number];
 export type ListStatus = (typeof LIST_STATUSES)[number];
@@ -96,7 +97,19 @@ export interface Dashboard {
 }
 
 export interface Me {
+  id: number;
+  name: string;
   email: string;
+  role: Role;
   siteUrl: string;
-  logoutUrl: string;
+}
+
+export interface UserAccount {
+  id: number;
+  name: string;
+  email: string;
+  role: Role;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
 }

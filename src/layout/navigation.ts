@@ -1,10 +1,11 @@
-import { FileText, FolderKanban, Images, Inbox, LayoutDashboard, PanelsTopLeft, Settings, Wrench, type LucideIcon } from 'lucide-react';
+import { FileText, FolderKanban, Images, Inbox, LayoutDashboard, PanelsTopLeft, Settings, UsersRound, Wrench, type LucideIcon } from 'lucide-react';
 import { sq } from '../i18n/sq.ts';
 
 export interface NavItem {
   to: string;
   label: string;
   icon: LucideIcon;
+  adminOnly?: boolean;
   children?: { to: string; label: string }[];
 }
 
@@ -36,4 +37,5 @@ export const navigation: NavItem[] = [
   { to: '/kerkesat', label: sq.nav.leads, icon: Inbox },
   { to: '/media', label: sq.nav.media, icon: Images },
   { to: '/cilesimet', label: sq.nav.settings, icon: Settings },
+  { to: '/perdoruesit', label: sq.nav.users, icon: UsersRound, adminOnly: true },
 ];
