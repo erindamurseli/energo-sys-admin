@@ -1,64 +1,43 @@
 import { beforeAll, expect, it } from 'vitest';
-import { count, cutoutBytes, env, photoBytes, prepareDatabase, send } from './client.ts';
+import { count, env, photoFiles, prepareDatabase, send } from './client.ts';
 
 beforeAll(prepareDatabase);
 
-function form(content: BlobPart, name: string, alt = 'Kamera në hyrje') {
-  const data = new FormData();
-  data.set('file', new File([content], name, { type: 'image/jpeg' }));
-  data.set('alt', alt);
-  data.set('illustrative', 'true');
-  return data;
-}
+const listed = async () => (await send('GET', '/media')).data.items as { id: string; widths: number[] }[];
 
-it('resizes, stores, serves, edits and deletes a photo', async () => {
-  const { status, data } = await send('POST', '/media', { body: form(photoBytes, 'Kamera në Hyrje!.JPG') });
-  expect(status, JSON.stringify(data)).toBe(201);
-  expect(data.id).toMatch(/^kamera-ne-hyrje-[0-9a-f]{8}$/);
-  expect(data).toMatchObject({ mimeType: 'image/webp', width: 2000, widths: [480, 850, 1400, 2000], illustrative: true, transparent: false });
-
-  for (const width of data.widths) {
-    const file = await send('GET', `/media/${data.id}/${width}.webp`);
-    expect(file.headers.get('content-type')).toBe('image/webp');
-    const info = await env.IMAGES.info(new Blob([file.data]).stream());
-    expect('width' in info && info.width).toBe(width);
-  }
-  const preview = await env.IMAGES.info(new Blob([(await send('GET', `/media/${data.id}/og.jpg`)).data]).stream());
-  expect(preview).toMatchObject({ format: 'image/jpeg', width: 1200, height: 630 });
-
-  expect((await send('PATCH', `/media/${data.id}`, { body: { alt: 'Tekst i ri', illustrative: false } })).data).toMatchObject({ alt: 'Tekst i ri', illustrative: false });
+it('lists, searches and edits the existing photos', async () => {
+  const { data } = await send('GET', '/media');
+  expect(data.total).toBe(17);
+  const { id } = data.items[0];
+  const saved = await send('PATCH', `/media/${id}`, { body: { alt: 'Tekst i ri', illustrative: false } });
+  expect(saved.data).toMatchObject({ alt: 'Tekst i ri', illustrative: false });
   expect((await send('GET', '/media?search=tekst')).data.total).toBe(1);
-  expect((await send('DELETE', `/media/${data.id}`)).status).toBe(204);
-  expect((await env.MEDIA.list()).objects).toHaveLength(0);
+  expect((await send('PATCH', `/media/${id}`, { body: { alt: ' ', illustrative: false } })).data.error.fields).toHaveProperty('alt');
 });
 
-it('refuses files that are not photos, whatever their name', async () => {
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>';
-  for (const content of [svg, 'tekst', '']) {
-    expect((await send('POST', '/media', { body: form(content, 'foto.jpg') })).status).toBe(422);
+it('shows photos from the website, where every file exists', async () => {
+  for (const { id, widths } of await listed()) {
+    const thumb = await send('GET', `/media/${id}/thumb`);
+    expect([thumb.status, thumb.headers.get('location')]).toEqual([302, `${env.SITE_URL}/media/${id}/${widths[0]}.webp`]);
+    const files = [...widths.map((width) => `${width}.webp`), 'og.jpg'];
+    expect(photoFiles).toEqual(expect.arrayContaining(files.map((file) => `${id}/${file}`)));
   }
-  expect((await send('POST', '/media', { body: form(photoBytes, 'foto.jpg', ' ') })).data.error.fields).toHaveProperty('alt');
-  expect((await send('POST', '/media', { body: form(new Uint8Array(16 * 1024 * 1024), 'foto.jpg') })).status).toBe(413);
-  expect((await env.MEDIA.list()).objects).toHaveLength(0);
+  expect((await send('GET', '/media/kamera-sigurie/850.webp')).headers.get('location')).toBe(`${env.SITE_URL}/media/kamera-sigurie/850.webp`);
+  expect((await send('GET', '/media/nope/thumb')).status).toBe(404);
+});
+
+it('refuses uploads and deletes while there is no photo storage', async () => {
+  const form = new FormData();
+  form.set('file', new File(['foto'], 'foto.jpg', { type: 'image/jpeg' }));
+  form.set('alt', 'Kamera në hyrje');
+  for (const refused of [await send('POST', '/media', { body: form }), await send('DELETE', '/media/kamera-sigurie')]) {
+    expect([refused.status, refused.data.error.code]).toEqual([503, 'media_read_only']);
+  }
   expect(await count('SELECT count(*) AS n FROM media')).toBe(17);
 });
 
-it('never deletes a photo that is used anywhere', async () => {
-  const { data } = await send('GET', '/media');
-  expect(data.total).toBe(17);
-  for (const { id } of data.items) {
-    const { data: details } = await send('GET', `/media/${id}`);
-    expect(details.usedIn.length, id).toBeGreaterThan(0);
-    const refused = await send('DELETE', `/media/${id}`);
-    expect(refused.data.error.code).toBe('in_use');
+it('knows where every photo is used', async () => {
+  for (const { id } of await listed()) {
+    expect((await send('GET', `/media/${id}`)).data.usedIn.length, id).toBeGreaterThan(0);
   }
-  // Used only inside an article body, not as a cover.
-  const { data: tagless } = await send('GET', '/posts/1');
-  expect(tagless.body.some((block: { type: string }) => block.type === 'photos')).toBe(true);
-});
-
-it('recognises a cut-out without a background', async () => {
-  const { status, data } = await send('POST', '/media', { body: form(cutoutBytes, 'figura.webp') });
-  expect(status, JSON.stringify(data)).toBe(201);
-  expect(data.transparent).toBe(true);
 });

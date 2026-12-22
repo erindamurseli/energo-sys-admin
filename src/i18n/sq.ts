@@ -18,6 +18,7 @@ export const sq = {
     categories: 'Kategoritë',
     tags: 'Etiketat',
   },
+  mediaReadOnly: 'Ngarkimi i fotove të reja është çaktivizuar përkohësisht, derisa të shtohet një hapësirë për ruajtjen e tyre. Mund të zgjidhni nga fotot ekzistuese.',
   status: { all: 'Të gjitha', published: 'Të publikuara', draft: 'Draft', trash: 'Koshi' },
   statusOne: { published: 'Publikuar', draft: 'Draft' },
   leadStatus: { new: 'E re', in_progress: 'Në proces', closed: 'Mbyllur' },

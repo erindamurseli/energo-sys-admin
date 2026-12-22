@@ -83,7 +83,7 @@ describe('own password', () => {
 });
 
 describe('users', () => {
-  it('lets an editor work on content but not on users', async () => {
+  it('lets an editor work on content but not on users or settings', async () => {
     const id = await addUser('redaktor@example.com', 'editor');
     const { cookie } = await login('redaktor@example.com');
     expect((await send('GET', '/projects', as(cookie))).status).toBe(200);
@@ -92,6 +92,8 @@ describe('users', () => {
       ['POST', '/users', newUser],
       ['PUT', `/users/${id}`, { name: 'Unë', email: 'redaktor@example.com', role: 'admin', isActive: true }],
       ['DELETE', '/users/1', undefined],
+      ['GET', '/settings', undefined],
+      ['PUT', '/settings', { phone: '+383 44 000 000' }],
     ] as const) {
       expect((await send(method, path, { ...as(cookie), body })).status, method).toBe(403);
     }

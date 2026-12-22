@@ -14,7 +14,7 @@ import type { MediaDetails, MediaItem } from '../lib/types.ts';
 const usePaths = { project: '/projektet', post: '/blogu', service: '/sherbimet', page: '/faqet' };
 
 function Details({ item, onClose, onChanged }: { item: MediaDetails; onClose: () => void; onChanged: () => void }) {
-  const { notify, confirm } = useFeedback();
+  const { notify } = useFeedback();
   const [alt, setAlt] = useState(item.alt);
   const [illustrative, setIllustrative] = useState(item.illustrative);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -37,11 +37,6 @@ function Details({ item, onClose, onChanged }: { item: MediaDetails; onClose: ()
     if (!checked.success) return setErrors(fieldErrors(checked.error));
     void run(() => api('PATCH', `/media/${item.id}`, checked.data), 'U ruajt.');
   }
-  async function remove() {
-    if (await confirm({ title: 'Të fshihet fotoja?', text: 'Fotoja fshihet përgjithmonë. Kjo nuk mund të kthehet.', confirm: 'Fshij përgjithmonë' })) {
-      await run(() => api('DELETE', `/media/${item.id}`), 'Fotoja u fshi.');
-    }
-  }
 
   const preview = item.widths.find((width) => width >= 850) ?? item.widths.at(-1);
   return (
@@ -51,31 +46,23 @@ function Details({ item, onClose, onChanged }: { item: MediaDetails; onClose: ()
         <div className="space-y-5">
           <TextField name="alt" label="Përshkrimi i fotos" multiline rows={2} max={200} value={alt} onChange={setAlt} hint="Vlen kudo ku përdoret fotoja." />
           <CheckField label="Foto ilustruese" hint="Shënojeni kur fotoja nuk është nga puna juaj." checked={illustrative} onChange={setIllustrative} />
-          <div className="flex flex-wrap items-center gap-4">
-            <Button variant="primary" disabled={isSaving} onClick={save}>{sq.actions.save}</Button>
-            {item.usedIn.length === 0 && (
-              <button type="button" disabled={isSaving} className="text-sm font-semibold text-danger hover:underline" onClick={remove}>Fshij përgjithmonë</button>
-            )}
-          </div>
+          <Button variant="primary" disabled={isSaving} onClick={save}>{sq.actions.save}</Button>
           <div className="border-t border-line pt-4 text-sm">
             <h3 className="font-sans font-semibold">Përdoret te</h3>
             {item.usedIn.length === 0 ? (
               <p className="text-muted">Askund.</p>
             ) : (
-              <>
-                <ul className="mt-1 space-y-1">
-                  {item.usedIn.map((use) => (
-                    <li key={`${use.type}-${use.id}`}><Link to={`${usePaths[use.type]}/${use.id}`} className="text-accent hover:underline">{use.title}</Link></li>
-                  ))}
-                </ul>
-                <p className="mt-2 text-muted">Për ta fshirë, hiqeni më parë prej andej.</p>
-              </>
+              <ul className="mt-1 space-y-1">
+                {item.usedIn.map((use) => (
+                  <li key={`${use.type}-${use.id}`}><Link to={`${usePaths[use.type]}/${use.id}`} className="text-accent hover:underline">{use.title}</Link></li>
+                ))}
+              </ul>
             )}
           </div>
           <p className="border-t border-line pt-4 text-sm wrap-anywhere text-muted">
             {item.fileName}
             <br />
-            {item.width} × {item.height} px, ngarkuar më {formatDate(item.createdAt)}
+            {item.width} × {item.height} px, shtuar më {formatDate(item.createdAt)}
           </p>
         </div>
       </div>
@@ -95,15 +82,11 @@ function DetailsDialog({ id, onClose, onChanged }: { id: string; onClose: () => 
 }
 
 export function Media() {
-  const { notify } = useFeedback();
   const [selected, setSelected] = useState<MediaItem | null>(null);
   const [version, setVersion] = useState(0);
   return (
     <Panel>
-      <MediaBrowser version={version} onSelect={setSelected} onUploaded={() => {
-        notify('Fotoja u ngarkua.');
-        setVersion((current) => current + 1);
-      }} />
+      <MediaBrowser version={version} onSelect={setSelected} />
       {selected && <DetailsDialog id={selected.id} onClose={() => setSelected(null)} onChanged={() => setVersion((current) => current + 1)} />}
     </Panel>
   );

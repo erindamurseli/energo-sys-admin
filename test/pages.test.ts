@@ -89,11 +89,10 @@ it('adds the closing slash that the site needs', async () => {
   }
 });
 
-it('never deletes a photo that only a draft uses', async () => {
+it('finds a photo that only a draft uses', async () => {
   await env.DB.prepare(
     "INSERT INTO media (id, file_name, mime_type, width, height, size_bytes, widths, alt) VALUES ('vetem-draft', 'a.webp', 'image/webp', 480, 300, 1, '[480]', 'Provë')",
   ).run();
   await save({ ...(await open('projektet')), heroId: 'vetem-draft' }, false);
   expect((await send('GET', '/media/vetem-draft')).data.usedIn).toEqual([{ type: 'page', id: 'projektet', title: 'Projektet' }]);
-  expect((await send('DELETE', '/media/vetem-draft')).data.error.code).toBe('in_use');
 });

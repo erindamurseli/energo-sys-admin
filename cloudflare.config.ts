@@ -11,11 +11,9 @@ export default defineConfig(({ mode }) => ({
       runWorkerFirst: ['/api/*'],
     },
     env: {
-      // Placeholder id shared with energo-sys-ui/db/wrangler.jsonc, so both projects open the
-      // same local database. The real id replaces it when the online database is created.
-      DB: bindings.d1({ id: '00000000-0000-0000-0000-000000000000', name: 'energo-sys' }),
-      MEDIA: bindings.r2({ name: 'energo-sys-media' }),
-      IMAGES: bindings.images(),
+      // Only a production build opens the online database (EU). The zeros are the local database,
+      // shared with ../energo-sys-ui.
+      DB: bindings.d1({ id: mode === 'production' ? 'e2764d9a-320c-4923-8d26-e09c8e143537' : '00000000-0000-0000-0000-000000000000', name: 'energo-sys' }),
       SITE_URL: bindings.text(
         mode === 'development' ? 'http://localhost:4321' : 'https://energo-sys.erindamurseli.workers.dev',
       ),

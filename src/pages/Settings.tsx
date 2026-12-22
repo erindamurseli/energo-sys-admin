@@ -5,7 +5,9 @@ import { FormLayout } from '../components/FormLayout.tsx';
 import { LoadError, Loading, Panel } from '../components/ui.tsx';
 import { sq } from '../i18n/sq.ts';
 import { api, useLoad } from '../lib/api.ts';
+import { useSession } from '../lib/session.ts';
 import { useForm } from '../lib/useForm.ts';
+import { AdminsOnly } from './Notices.tsx';
 
 type Key = keyof Values;
 interface Field {
@@ -77,9 +79,13 @@ function Form({ saved }: { saved: Values }) {
   );
 }
 
-export function Settings() {
+function SettingsLoader() {
   const { data, error, reload } = useLoad<Values>('/settings');
   if (error) return <LoadError message={error} onRetry={reload} />;
   if (!data) return <Loading />;
   return <Form saved={data} />;
+}
+
+export function Settings() {
+  return useSession().me.role === 'admin' ? <SettingsLoader /> : <AdminsOnly />;
 }

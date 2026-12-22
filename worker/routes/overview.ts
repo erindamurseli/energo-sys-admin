@@ -3,6 +3,7 @@ import { settingsUpdateSchema } from '../../shared/schemas.ts';
 import { audit, NOW, transact } from '../db/shared.ts';
 import type { AppEnv } from '../env.ts';
 import { readJson } from '../input.ts';
+import { requireAdmin } from '../middleware/auth.ts';
 import { leadColumns } from './leads.ts';
 
 export const dashboard = new Hono<AppEnv>().get('/', async (c) => {
@@ -26,6 +27,7 @@ async function loadSettings(db: D1Database) {
 }
 
 export const settings = new Hono<AppEnv>()
+  .use(requireAdmin)
   .get('/', async (c) => c.json(await loadSettings(c.env.DB)))
   .put('/', async (c) => {
     const input = await readJson(c, settingsUpdateSchema);

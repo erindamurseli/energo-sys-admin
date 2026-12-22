@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { cloudflareTest, readD1Migrations } from '@cloudflare/vitest-plugin';
 import { defineConfig } from 'vitest/config';
 
@@ -14,8 +14,7 @@ export default defineConfig({
         bindings: {
           TEST_MIGRATIONS: await readD1Migrations(`${site}/db/migrations`),
           TEST_SEED: (await readFile(`${site}/db/.wrangler/seed.sql`, 'utf8')).trim().split('\n'),
-          TEST_PHOTO: await readFile(`${site}/src/assets/photos/kamera-sigurie.webp`, 'base64'),
-          TEST_CUTOUT: await readFile(`${site}/src/assets/cutouts/kamera.webp`, 'base64'),
+          TEST_PHOTO_FILES: (await readdir(`${site}/public/media`, { recursive: true })).map((file) => file.replaceAll('\\', '/')),
         },
       },
     })),

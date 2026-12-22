@@ -4,13 +4,11 @@ import { hashPassword } from '../shared/password.ts';
 import type { Role } from '../shared/users.ts';
 import app from '../worker/index.ts';
 
-const testBindings = bindings as Env & { TEST_MIGRATIONS: D1Migration[]; TEST_SEED: string[]; TEST_PHOTO: string; TEST_CUTOUT: string };
+const testBindings = bindings as Env & { TEST_MIGRATIONS: D1Migration[]; TEST_SEED: string[]; TEST_PHOTO_FILES: string[] };
 export const ORIGIN = 'https://admin.example';
 export const env = bindings as unknown as Env;
-const decode = (base64: string) => Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
-export const photoBytes = decode(testBindings.TEST_PHOTO);
-export const cutoutBytes = decode(testBindings.TEST_CUTOUT);
-
+/** Paths under public/media of the website. */
+export const photoFiles = testBindings.TEST_PHOTO_FILES;
 
 export const PASSWORD = 'nje fjalekalim prove';
 /** One hash for every test account: hashing is slow on purpose. */

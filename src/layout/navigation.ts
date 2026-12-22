@@ -36,6 +36,6 @@ export const navigation: NavItem[] = [
   { to: '/sherbimet', label: sq.nav.services, icon: Wrench },
   { to: '/kerkesat', label: sq.nav.leads, icon: Inbox },
   { to: '/media', label: sq.nav.media, icon: Images },
-  { to: '/cilesimet', label: sq.nav.settings, icon: Settings },
+  { to: '/cilesimet', label: sq.nav.settings, icon: Settings, adminOnly: true },
   { to: '/perdoruesit', label: sq.nav.users, icon: UsersRound, adminOnly: true },
 ];

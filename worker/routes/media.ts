@@ -1,13 +1,9 @@
 import { Hono } from 'hono';
-import { bodyLimit } from 'hono/body-limit';
-import { fieldErrors, mediaListQuery, mediaUpdateSchema } from '../../shared/schemas.ts';
+import { mediaListQuery, mediaUpdateSchema } from '../../shared/schemas.ts';
 import { audit, likePattern, PAGE_SIZE, searchable, transact } from '../db/shared.ts';
 import type { AppEnv } from '../env.ts';
-import { ApiFailure, invalid, notFound } from '../errors.ts';
-import { preparePhoto } from '../images.ts';
+import { ApiFailure, notFound } from '../errors.ts';
 import { readJson, readQuery } from '../input.ts';
-
-const MAX_UPLOAD = 15 * 1024 * 1024;
 
 const columns = `id, file_name AS fileName, mime_type AS mimeType, width, height, size_bytes AS sizeBytes,
   widths, alt, illustrative, transparent, created_at AS createdAt FROM media`;
@@ -46,18 +42,13 @@ const usedIn = (db: D1Database, id: string) =>
     .all<{ type: string; id: string; title: string }>()
     .then(({ results }) => results);
 
-/** Random ending: a deleted photo's address is never reused, so files can be cached forever. */
-function newId(fileName: string) {
-  const name = fileName
-    .replace(/\.[^.]*$/, '')
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .slice(0, 60)
-    .replace(/^-|-$/g, '');
-  return `${name || 'foto'}-${crypto.randomUUID().slice(0, 8)}`;
-}
+/**
+ * Photos are static files of the website (energo-sys-ui/public/media), so the panel can neither
+ * add nor remove them until there is photo storage. The removed R2 version is in Git: 39104ad.
+ */
+const readOnly = (): never => {
+  throw new ApiFailure(503, 'media_read_only', 'Ngarkimi dhe fshirja e fotove janë çaktivizuar përkohësisht.');
+};
 
 export const media = new Hono<AppEnv>()
   .get('/', async (c) => {
@@ -72,46 +63,7 @@ export const media = new Hono<AppEnv>()
     ]);
     return c.json({ items: items!.results.map(fromRow), total: total!.results[0]!.total, page: query.page, pageSize: PAGE_SIZE });
   })
-  .post(
-    '/',
-    bodyLimit({
-      maxSize: MAX_UPLOAD,
-      onError: () => {
-        throw new ApiFailure(413, 'too_large', 'Fotoja është më e madhe se 15 MB.');
-      },
-    }),
-    async (c) => {
-      const form = await c.req.formData().catch(() => {
-        throw new ApiFailure(400, 'bad_form', 'Kërkesa nuk u lexua dot.');
-      });
-      const file = form.get('file');
-      if (!(file instanceof File)) throw invalid({ file: 'Zgjidhni një foto.' });
-      const details = mediaUpdateSchema.safeParse({ alt: form.get('alt'), illustrative: form.get('illustrative') === 'true' });
-      if (!details.success) throw invalid(fieldErrors(details.error));
-
-      const photo = await preparePhoto(c.env.IMAGES, await file.arrayBuffer());
-      const id = newId(file.name);
-      const keys = photo.files.map(({ name }) => `${id}/${name}`);
-      try {
-        await Promise.all(
-          photo.files.map(({ name, type, data }) => c.env.MEDIA.put(`${id}/${name}`, data, { httpMetadata: { contentType: type } })),
-        );
-        await transact(c.env.DB, [
-          c.env.DB.prepare(
-            'INSERT INTO media (id, file_name, mime_type, width, height, size_bytes, widths, alt, illustrative, transparent) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-          ).bind(
-            id, file.name.slice(0, 200), photo.mimeType, photo.width, photo.height, file.size,
-            JSON.stringify(photo.widths), details.data.alt, Number(details.data.illustrative), Number(photo.transparent),
-          ),
-          audit(c, 'create', 'media', id, { fileName: file.name.slice(0, 200) }),
-        ]);
-      } catch (error) {
-        await c.env.MEDIA.delete(keys);
-        throw error;
-      }
-      return c.json(await loadMedia(c.env.DB, id), 201);
-    },
-  )
+  .post('/', readOnly)
   .get('/:id', async (c) => {
     const id = c.req.param('id');
     return c.json({ ...(await loadMedia(c.env.DB, id)), usedIn: await usedIn(c.env.DB, id) });
@@ -119,17 +71,9 @@ export const media = new Hono<AppEnv>()
   // Lists know only the photo id, and a small photo has no 480-pixel copy.
   .get('/:id/thumb', async (c) => {
     const { widths } = (await loadMedia(c.env.DB, c.req.param('id'))) as unknown as { widths: number[] };
-    return c.redirect(`/api/media/${c.req.param('id')}/${widths[0]}.webp`);
+    return c.redirect(`${c.env.SITE_URL}/media/${c.req.param('id')}/${widths[0]}.webp`);
   })
-  .get('/:id/:file{(?:\\d+\\.webp|og\\.jpg)}', async (c) => {
-    const object = await c.env.MEDIA.get(`${c.req.param('id')}/${c.req.param('file')}`);
-    if (!object) throw notFound();
-    return c.body(object.body, 200, {
-      'Content-Type': object.httpMetadata?.contentType ?? 'application/octet-stream',
-      'Cache-Control': 'private, max-age=31536000, immutable',
-      ETag: object.httpEtag,
-    });
-  })
+  .get('/:id/:file{\\d+\\.webp}', (c) => c.redirect(`${c.env.SITE_URL}/media/${c.req.param('id')}/${c.req.param('file')}`))
   .patch('/:id', async (c) => {
     const id = c.req.param('id');
     const input = await readJson(c, mediaUpdateSchema);
@@ -140,17 +84,4 @@ export const media = new Hono<AppEnv>()
     ]);
     return c.json(await loadMedia(c.env.DB, id));
   })
-  .delete('/:id', async (c) => {
-    const id = c.req.param('id');
-    const { fileName, widths } = (await loadMedia(c.env.DB, id)) as unknown as { fileName: string; widths: number[] };
-    const uses = await usedIn(c.env.DB, id);
-    if (uses.length) {
-      throw new ApiFailure(409, 'in_use', `Fotoja përdoret te: ${uses.map((item) => item.title).join(', ')}. Hiqeni prej andej para se ta fshini.`);
-    }
-    await transact(c.env.DB, [
-      c.env.DB.prepare('DELETE FROM media WHERE id = ?').bind(id),
-      audit(c, 'delete', 'media', id, { fileName }),
-    ]);
-    await c.env.MEDIA.delete([...widths.map((width) => `${id}/${width}.webp`), `${id}/og.jpg`]);
-    return c.body(null, 204);
-  });
+  .delete('/:id', readOnly);

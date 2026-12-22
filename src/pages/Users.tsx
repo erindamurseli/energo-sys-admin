@@ -15,8 +15,8 @@ import type { UserAccount } from '../lib/types.ts';
 import { AdminsOnly } from './Notices.tsx';
 
 const roleHints: Record<Role, string> = {
-  admin: 'Menaxhon gjithçka, edhe përdoruesit.',
-  editor: 'Menaxhon përmbajtjen, kërkesat dhe cilësimet, por jo përdoruesit.',
+  admin: 'Menaxhon gjithçka, edhe cilësimet dhe përdoruesit.',
+  editor: 'Menaxhon përmbajtjen dhe kërkesat, por jo cilësimet dhe përdoruesit.',
 };
 
 /** 16 characters without look-alikes such as 0 and O. */
