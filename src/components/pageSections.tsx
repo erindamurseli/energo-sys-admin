@@ -235,13 +235,13 @@ export const sectionEditors: { [Key in SectionKey]: Editor<SectionContent[Key]> 
     ),
   },
   cards: {
-    title: 'Kartelat e kontaktit: emërtimet',
-    note: <>Telefoni, email-i dhe adresa ndryshohen te <Link to="/cilesimet" className="text-accent hover:underline">Cilësimet</Link>.</>,
+    title: 'Titujt e kartelave të kontaktit',
+    note: <>Këtu ndryshohen vetëm titujt. Numri i telefonit, email-i dhe adresa shkruhen te <Link to="/cilesimet" className="font-semibold text-accent hover:underline">Cilësimet</Link>.</>,
     Fields: ({ path, value, set }) => (
       <div className="grid gap-5 sm:grid-cols-3">
-        <TextField name={`${path}.phone`} label="Telefoni" max={40} value={value.phone} onChange={(phone) => set({ phone })} />
-        <TextField name={`${path}.email`} label="Email-i" max={40} value={value.email} onChange={(email) => set({ email })} />
-        <TextField name={`${path}.address`} label="Adresa" max={40} value={value.address} onChange={(address) => set({ address })} />
+        <TextField name={`${path}.phone`} label="Titulli mbi numrin e telefonit" max={40} value={value.phone} onChange={(phone) => set({ phone })} />
+        <TextField name={`${path}.email`} label="Titulli mbi email-in" max={40} value={value.email} onChange={(email) => set({ email })} />
+        <TextField name={`${path}.address`} label="Titulli mbi adresën" max={40} value={value.address} onChange={(address) => set({ address })} />
       </div>
     ),
   },
