@@ -1,5 +1,5 @@
 import { beforeAll, expect, it } from 'vitest';
-import { count, env, photoBytes, prepareDatabase, send } from './client.ts';
+import { count, cutoutBytes, env, photoBytes, prepareDatabase, send } from './client.ts';
 
 beforeAll(prepareDatabase);
 
@@ -15,7 +15,7 @@ it('resizes, stores, serves, edits and deletes a photo', async () => {
   const { status, data } = await send('POST', '/media', { body: form(photoBytes, 'Kamera në Hyrje!.JPG') });
   expect(status, JSON.stringify(data)).toBe(201);
   expect(data.id).toMatch(/^kamera-ne-hyrje-[0-9a-f]{8}$/);
-  expect(data).toMatchObject({ mimeType: 'image/webp', width: 2000, widths: [480, 850, 1400, 2000], illustrative: true });
+  expect(data).toMatchObject({ mimeType: 'image/webp', width: 2000, widths: [480, 850, 1400, 2000], illustrative: true, transparent: false });
 
   for (const width of data.widths) {
     const file = await send('GET', `/media/${data.id}/${width}.webp`);
@@ -40,12 +40,12 @@ it('refuses files that are not photos, whatever their name', async () => {
   expect((await send('POST', '/media', { body: form(photoBytes, 'foto.jpg', ' ') })).data.error.fields).toHaveProperty('alt');
   expect((await send('POST', '/media', { body: form(new Uint8Array(16 * 1024 * 1024), 'foto.jpg') })).status).toBe(413);
   expect((await env.MEDIA.list()).objects).toHaveLength(0);
-  expect(await count('SELECT count(*) AS n FROM media')).toBe(12);
+  expect(await count('SELECT count(*) AS n FROM media')).toBe(17);
 });
 
 it('never deletes a photo that is used anywhere', async () => {
   const { data } = await send('GET', '/media');
-  expect(data.total).toBe(12);
+  expect(data.total).toBe(17);
   for (const { id } of data.items) {
     const { data: details } = await send('GET', `/media/${id}`);
     expect(details.usedIn.length, id).toBeGreaterThan(0);
@@ -55,4 +55,10 @@ it('never deletes a photo that is used anywhere', async () => {
   // Used only inside an article body, not as a cover.
   const { data: tagless } = await send('GET', '/posts/1');
   expect(tagless.body.some((block: { type: string }) => block.type === 'photos')).toBe(true);
+});
+
+it('recognises a cut-out without a background', async () => {
+  const { status, data } = await send('POST', '/media', { body: form(cutoutBytes, 'figura.webp') });
+  expect(status, JSON.stringify(data)).toBe(201);
+  expect(data.transparent).toBe(true);
 });

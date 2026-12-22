@@ -38,7 +38,7 @@ export function versionGuard(db: D1Database, table: string, keyColumn: string, k
 export function audit(
   c: AppContext,
   action: string,
-  entity: 'projects' | 'posts' | 'categories' | 'tags' | 'services' | 'leads' | 'media' | 'settings',
+  entity: 'pages' | 'projects' | 'posts' | 'categories' | 'tags' | 'services' | 'leads' | 'media' | 'settings',
   key: string | number | { slug: string },
   details?: Record<string, unknown>,
 ) {

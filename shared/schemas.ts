@@ -11,8 +11,8 @@ const messages: Partial<Record<z.core.$ZodIssue['code'], string>> = {
 };
 z.config({ customError: (issue) => messages[issue.code as z.core.$ZodIssue['code']] ?? 'Vlerë e pavlefshme.' });
 
-const text = (max: number) => z.string().trim().max(max);
-const required = (max: number) => text(max).min(1);
+export const text = (max: number) => z.string().trim().max(max);
+export const required = (max: number) => text(max).min(1);
 /** Empty means "not confirmed" and is stored as NULL. */
 const optional = (max: number) =>
   text(max)
@@ -21,8 +21,8 @@ const optional = (max: number) =>
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 export const slugSchema = required(80).regex(SLUG, 'Përdorni vetëm shkronja të vogla pa theks, numra dhe viza.');
-const mediaId = z.string().max(100).regex(SLUG, 'Zgjidhni një foto.');
-const photo = mediaId.nullable();
+export const mediaId = z.string().max(100).regex(SLUG, 'Zgjidhni një foto.');
+export const photo = mediaId.nullable();
 const id = z.number().int().positive();
 const paragraphs = z.array(required(3000)).max(20);
 
@@ -102,7 +102,8 @@ export const ICONS = [
   'chevron', 'calendar', 'clock', 'plan', 'panel', 'home', 'shield', 'tools', 'eye', 'building', 'shop',
   'factory', 'certificate', 'mail', 'pin', 'phone', 'facebook', 'user', 'plus', 'check', 'arrow',
 ] as const;
-const icon = z.enum(ICONS);
+export const iconSchema = z.enum(ICONS);
+const icon = iconSchema;
 
 export const serviceSchema = z.strictObject({
   title: required(120),
@@ -168,8 +169,6 @@ export const settingsSchema = z.strictObject({
   facebook: link,
   instagram: link,
   linkedin: link,
-  seo_title: required(70),
-  seo_description: required(170),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 /** Only the changed keys are sent, so two editors do not undo each other. */

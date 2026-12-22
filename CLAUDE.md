@@ -14,6 +14,7 @@ React panel and API for the public site in `../energo-sys-ui`. One Cloudflare Wo
 ## Structure
 
 - `shared/schemas.ts`: Zod validation used by the panel and the API. Allowed content must match the types in `../energo-sys-ui/src/types`
+- `shared/pages.ts`: the same for the static pages, one schema per page; it must match `../energo-sys-ui/src/types/page.ts`. Each section's form is in `src/components/pageSections.tsx`
 - `worker/`: Hono API under `/api`. `routes/` per area, `db/` queries, `middleware/auth.ts` login
 - `src/`: React panel. `layout/` shell, `pages/` screens, `components/` shared parts, `lib/useEditor.ts` draft and publish saving, `lib/useForm.ts` forms with one Save button, `i18n/sq.ts` repeated labels
 - `src/lib/siteIcons.ts`: copy of the site icons; keep it equal to `../energo-sys-ui/src/components/icons.ts`
@@ -26,7 +27,8 @@ React panel and API for the public site in `../energo-sys-ui`. One Cloudflare Wo
 - Every change runs in one transaction with its `audit_log` row. Updates start with `versionGuard`, so an old copy cannot overwrite a newer one
 - Never put a client's personal data in `audit_log`
 - Delete moves projects and articles to the trash as drafts; restoring keeps them drafts
-- Services can be edited, not added or removed
+- Services and static pages can be edited, not added or removed
+- Saving a page keeps the edit in `pages.draft` while the live version stays online; publishing writes the page and `page_sections` and clears the draft
 - Photos are resized once at upload; the original is not kept. The sizes also appear in `../energo-sys-ui/db/photo-sizes.mjs`
 - Empty facts are stored as NULL, and the site shows "Për t’u konfirmuar"
 - Commit, push or deploy only when asked. Never touch other Workers or databases in the account
@@ -37,3 +39,4 @@ React panel and API for the public site in `../energo-sys-ui`. One Cloudflare Wo
 - [x] 2: layout, Paneli, Projektet, Blogu
 - [x] 3: Media, Shërbimet, Kërkesat, Cilësimet
 - [x] 4: the public site reads the database
+- [x] 5: Faqet, the static pages

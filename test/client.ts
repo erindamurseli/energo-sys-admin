@@ -4,12 +4,14 @@ import { exportJWK, generateKeyPair, SignJWT } from 'jose';
 import { vi } from 'vitest';
 import app from '../worker/index.ts';
 
-const testBindings = bindings as Env & { TEST_MIGRATIONS: D1Migration[]; TEST_SEED: string[]; TEST_PHOTO: string };
+const testBindings = bindings as Env & { TEST_MIGRATIONS: D1Migration[]; TEST_SEED: string[]; TEST_PHOTO: string; TEST_CUTOUT: string };
 export const ORIGIN = 'https://admin.example';
 const TEAM = 'https://team.cloudflareaccess.com';
 const AUDIENCE = 'test-audience';
 export const env = { ...bindings, ACCESS_TEAM_DOMAIN: TEAM, ACCESS_AUD: AUDIENCE } as Env;
-export const photoBytes = Uint8Array.from(atob(testBindings.TEST_PHOTO), (char) => char.charCodeAt(0));
+const decode = (base64: string) => Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+export const photoBytes = decode(testBindings.TEST_PHOTO);
+export const cutoutBytes = decode(testBindings.TEST_CUTOUT);
 
 const keys = await generateKeyPair('RS256');
 const strangerKeys = await generateKeyPair('RS256');

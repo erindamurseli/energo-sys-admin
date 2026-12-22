@@ -4,6 +4,7 @@ export const sq = {
   toConfirm: 'Për t’u konfirmuar',
   nav: {
     dashboard: 'Paneli',
+    pages: 'Faqet',
     projects: 'Projektet',
     posts: 'Blogu',
     services: 'Shërbimet',

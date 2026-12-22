@@ -54,6 +54,15 @@ export interface ServiceSummary {
   updatedAt: string;
 }
 
+export interface PageSummary {
+  slug: string;
+  path: string;
+  title: string;
+  /** `draft` = saved changes that visitors do not see yet. */
+  status: Status;
+  updatedAt: string;
+}
+
 export interface MediaItem {
   id: string;
   fileName: string;
@@ -66,7 +75,7 @@ export interface MediaItem {
 }
 
 export interface MediaDetails extends MediaItem {
-  usedIn: { type: 'project' | 'post' | 'service'; id: string; title: string }[];
+  usedIn: { type: 'project' | 'post' | 'service' | 'page'; id: string; title: string }[];
 }
 
 export interface Lead {

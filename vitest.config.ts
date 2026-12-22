@@ -15,6 +15,7 @@ export default defineConfig({
           TEST_MIGRATIONS: await readD1Migrations(`${site}/db/migrations`),
           TEST_SEED: (await readFile(`${site}/db/.wrangler/seed.sql`, 'utf8')).trim().split('\n'),
           TEST_PHOTO: await readFile(`${site}/src/assets/photos/kamera-sigurie.webp`, 'base64'),
+          TEST_CUTOUT: await readFile(`${site}/src/assets/cutouts/kamera.webp`, 'base64'),
         },
       },
     })),

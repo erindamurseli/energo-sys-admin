@@ -10,11 +10,12 @@ import { readJson, readQuery } from '../input.ts';
 const MAX_UPLOAD = 15 * 1024 * 1024;
 
 const columns = `id, file_name AS fileName, mime_type AS mimeType, width, height, size_bytes AS sizeBytes,
-  widths, alt, illustrative, created_at AS createdAt FROM media`;
+  widths, alt, illustrative, transparent, created_at AS createdAt FROM media`;
 const fromRow = (row: Record<string, unknown>) => ({
   ...row,
   widths: JSON.parse(row.widths as string),
   illustrative: row.illustrative === 1,
+  transparent: row.transparent === 1,
 });
 
 async function loadMedia(db: D1Database, id: string) {
@@ -34,7 +35,12 @@ const usedIn = (db: D1Database, id: string) =>
          WHERE cover_media_id = ?1 OR EXISTS (SELECT 1 FROM json_tree(posts.body) WHERE atom = ?1)
        UNION ALL
        SELECT 'service', slug, title FROM services
-         WHERE photo_media_id = ?1 OR EXISTS (SELECT 1 FROM json_tree(services.page) WHERE atom = ?1)`,
+         WHERE photo_media_id = ?1 OR EXISTS (SELECT 1 FROM json_tree(services.page) WHERE atom = ?1)
+       UNION ALL
+       SELECT 'page', slug, title FROM pages
+         WHERE hero_media_id = ?1
+            OR EXISTS (SELECT 1 FROM json_tree(coalesce(pages.draft, 'null')) WHERE atom = ?1)
+            OR EXISTS (SELECT 1 FROM page_sections, json_tree(page_sections.content) WHERE page_slug = pages.slug AND atom = ?1)`,
     )
     .bind(id)
     .all<{ type: string; id: string; title: string }>()
@@ -92,10 +98,10 @@ export const media = new Hono<AppEnv>()
         );
         await transact(c.env.DB, [
           c.env.DB.prepare(
-            'INSERT INTO media (id, file_name, mime_type, width, height, size_bytes, widths, alt, illustrative) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            'INSERT INTO media (id, file_name, mime_type, width, height, size_bytes, widths, alt, illustrative, transparent) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
           ).bind(
             id, file.name.slice(0, 200), photo.mimeType, photo.width, photo.height, file.size,
-            JSON.stringify(photo.widths), details.data.alt, Number(details.data.illustrative),
+            JSON.stringify(photo.widths), details.data.alt, Number(details.data.illustrative), Number(photo.transparent),
           ),
           audit(c, 'create', 'media', id, { fileName: file.name.slice(0, 200) }),
         ]);

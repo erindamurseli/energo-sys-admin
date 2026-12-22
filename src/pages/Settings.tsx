@@ -1,7 +1,7 @@
+import { Link } from 'react-router';
 import { settingsSchema, type Settings as Values } from '../../shared/schemas.ts';
 import { TextField } from '../components/fields.tsx';
 import { FormLayout } from '../components/FormLayout.tsx';
-import { SeoFields } from '../components/SeoFields.tsx';
 import { LoadError, Loading, Panel } from '../components/ui.tsx';
 import { sq } from '../i18n/sq.ts';
 import { api, useLoad } from '../lib/api.ts';
@@ -70,13 +70,9 @@ function Form({ saved }: { saved: Values }) {
           </p>
         </Panel>
       ))}
-      <SeoFields
-        title={settings.seo_title}
-        description={settings.seo_description}
-        names={{ title: 'seo_title', description: 'seo_description' }}
-        heading="SEO e faqes kryesore"
-        onChange={({ seoTitle, seoDescription }) => change({ ...(seoTitle !== undefined && { seo_title: seoTitle }), ...(seoDescription !== undefined && { seo_description: seoDescription }) })}
-      />
+      <p className="text-sm text-muted">
+        Titullin dhe përshkrimin e faqes kryesore në Google i ndryshoni te <Link to="/faqet/home" className="text-accent hover:underline">Faqet, Ballina</Link>.
+      </p>
     </FormLayout>
   );
 }

@@ -7,6 +7,7 @@ import { requireUser, sameOriginWrites } from './middleware/auth.ts';
 import { leads } from './routes/leads.ts';
 import { media } from './routes/media.ts';
 import { dashboard, me, settings } from './routes/overview.ts';
+import { pages } from './routes/pages.ts';
 import { posts } from './routes/posts.ts';
 import { projects } from './routes/projects.ts';
 import { services } from './routes/services.ts';
@@ -32,6 +33,7 @@ app.use((c, next) => (c.req.path === '/api/media' ? next() : jsonLimit(c, next))
 
 app.route('/me', me);
 app.route('/dashboard', dashboard);
+app.route('/pages', pages);
 app.route('/projects', projects);
 app.route('/posts', posts);
 app.route('/categories', categories);

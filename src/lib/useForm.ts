@@ -5,13 +5,16 @@ import { useFeedback } from '../components/Feedback.tsx';
 import { messageOf, RequestError } from './api.ts';
 import { useErrorFocus, useLeaveWarning } from './useLeaveWarning.ts';
 
-/** A form with one Save button, for content without a draft state. */
-export function useForm<T extends object>({ initial, schema, clean, send }: {
+/** A form saved as a whole. `Intent` tells the save buttons apart when there is more than one. */
+export function useForm<T extends object, Intent extends string = 'save'>({ initial, schema, clean, send, defaultIntent = 'save' as Intent, message = () => 'U ruajt.' }: {
   initial: T;
   schema: z.ZodType;
   clean: (value: T) => T;
   /** Saves and returns what the server stored. `before` is the last saved value. */
-  send: (value: T, before: T) => Promise<T>;
+  send: (value: T, before: T, intent: Intent) => Promise<T>;
+  /** Used by Ctrl+S. */
+  defaultIntent?: Intent;
+  message?: (intent: Intent) => string;
 }) {
   const { notify } = useFeedback();
   const [value, setValue] = useState(initial);
@@ -25,7 +28,7 @@ export function useForm<T extends object>({ initial, schema, clean, send }: {
 
   const change = useCallback((changes: Partial<T>) => setValue((current) => ({ ...current, ...changes })), []);
 
-  async function save() {
+  async function save(intent: Intent = defaultIntent) {
     if (isSaving) return;
     const cleaned = clean(value);
     setValue(cleaned);
@@ -38,10 +41,10 @@ export function useForm<T extends object>({ initial, schema, clean, send }: {
     setErrors({});
     setIsSaving(true);
     try {
-      const result = await send(cleaned, saved);
+      const result = await send(cleaned, saved, intent);
       setValue(result);
       setSaved(result);
-      notify('U ruajt.');
+      notify(message(intent));
     } catch (error) {
       if (error instanceof RequestError) {
         setErrors(error.fields);

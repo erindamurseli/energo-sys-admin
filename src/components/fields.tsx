@@ -30,10 +30,12 @@ interface TextFieldProps {
   disabled?: boolean;
   placeholder?: string;
   hideLabel?: boolean;
+  /** Id of a <datalist> with suggestions. */
+  list?: string;
   className?: string;
 }
 
-export function TextField({ name, label, value, onChange, multiline, rows = 3, max, hint, type = 'text', disabled, placeholder, hideLabel, className = '' }: TextFieldProps) {
+export function TextField({ name, label, value, onChange, multiline, rows = 3, max, hint, type = 'text', disabled, placeholder, hideLabel, list, className = '' }: TextFieldProps) {
   const id = useId();
   const hasError = name in useContext(ErrorsContext);
   const text = value ?? '';
@@ -54,7 +56,7 @@ export function TextField({ name, label, value, onChange, multiline, rows = 3, m
       {multiline ? (
         <textarea {...shared} rows={rows} onChange={(event) => onChange(event.target.value)} className={`${inputClass(hasError)} field-sizing-content`} style={{ minHeight: `${rows * 1.5 + 1.1}rem` }} />
       ) : (
-        <input {...shared} type={type} onChange={(event) => onChange(event.target.value)} className={`${inputClass(hasError)} min-h-10`} />
+        <input {...shared} type={type} list={list} onChange={(event) => onChange(event.target.value)} className={`${inputClass(hasError)} min-h-10`} />
       )}
       <FieldError id={`${id}-error`} name={name} />
       {(hint || max) && (

@@ -1,4 +1,4 @@
-import { FileText, FolderKanban, Images, Inbox, LayoutDashboard, Settings, Wrench, type LucideIcon } from 'lucide-react';
+import { FileText, FolderKanban, Images, Inbox, LayoutDashboard, PanelsTopLeft, Settings, Wrench, type LucideIcon } from 'lucide-react';
 import { sq } from '../i18n/sq.ts';
 
 export interface NavItem {
@@ -10,6 +10,7 @@ export interface NavItem {
 
 export const navigation: NavItem[] = [
   { to: '/', label: sq.nav.dashboard, icon: LayoutDashboard },
+  { to: '/faqet', label: sq.nav.pages, icon: PanelsTopLeft },
   {
     to: '/projektet',
     label: sq.nav.projects,

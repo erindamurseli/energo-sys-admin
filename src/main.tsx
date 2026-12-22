@@ -10,6 +10,8 @@ import { LeadDetail } from './pages/LeadDetail.tsx';
 import { Leads } from './pages/Leads.tsx';
 import { Media } from './pages/Media.tsx';
 import { CrashScreen, NotFound } from './pages/Notices.tsx';
+import { PageEdit } from './pages/PageEdit.tsx';
+import { Pages } from './pages/Pages.tsx';
 import { PostEdit } from './pages/PostEdit.tsx';
 import { ProjectEdit } from './pages/ProjectEdit.tsx';
 import { ServiceEdit } from './pages/ServiceEdit.tsx';
@@ -29,6 +31,8 @@ const router = createBrowserRouter([
     errorElement: <CrashScreen />,
     children: [
       { path: '/', element: <Dashboard />, handle: titled('Paneli') },
+      { path: '/faqet', element: <Pages />, handle: titled('Faqet') },
+      { path: '/faqet/:slug', element: <PageEdit />, handle: titled('Edito faqen') },
       { path: '/projektet', element: <ContentList key="projects" kind="projects" />, handle: titled('Projektet') },
       { path: '/projektet/shto', element: <ProjectEdit />, handle: titled('Shto projekt') },
       { path: '/projektet/kategorite', element: <Taxonomy key="project" kind="project" />, handle: titled('Kategoritë e projekteve') },

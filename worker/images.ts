@@ -13,7 +13,17 @@ export interface PreparedPhoto {
   width: number;
   height: number;
   widths: number[];
+  /** Has a see-through background. */
+  transparent: boolean;
   files: { name: string; type: string; data: ArrayBuffer }[];
+}
+
+/** Reads the alpha flag that the WebP encoder writes into the file header. */
+function hasAlpha(webp: ArrayBuffer): boolean {
+  const bytes = new Uint8Array(webp, 0, 25);
+  const kind = String.fromCharCode(...bytes.subarray(12, 16));
+  if (kind === 'VP8X') return (bytes[20]! & 0x10) !== 0;
+  return kind === 'VP8L' && (bytes[24]! & 0x10) !== 0;
 }
 
 /**
@@ -50,6 +60,7 @@ export async function preparePhoto(images: ImagesBinding, original: ArrayBuffer)
     width: size.width,
     height: size.height,
     widths: [...smaller, size.width],
+    transparent: hasAlpha(largest),
     files: [
       ...variants.map((data, index) => ({ name: `${smaller[index]}.webp`, type: 'image/webp', data })),
       { name: `${size.width}.webp`, type: 'image/webp', data: largest },

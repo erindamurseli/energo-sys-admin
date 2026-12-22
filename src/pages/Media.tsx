@@ -11,7 +11,7 @@ import { api, messageOf, useLoad } from '../lib/api.ts';
 import { formatDate } from '../lib/format.ts';
 import type { MediaDetails, MediaItem } from '../lib/types.ts';
 
-const usePaths = { project: '/projektet', post: '/blogu', service: '/sherbimet' };
+const usePaths = { project: '/projektet', post: '/blogu', service: '/sherbimet', page: '/faqet' };
 
 function Details({ item, onClose, onChanged }: { item: MediaDetails; onClose: () => void; onChanged: () => void }) {
   const { notify, confirm } = useFeedback();
