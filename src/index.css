@@ -1,0 +1,74 @@
+@import 'tailwindcss';
+@import '@fontsource/titillium-web/latin-600.css';
+@import '@fontsource/titillium-web/latin-700.css';
+@import '@fontsource/titillium-web/latin-ext-600.css';
+@import '@fontsource/titillium-web/latin-ext-700.css';
+@import '@fontsource-variable/archivo/wght.css';
+
+@theme {
+  --font-sans: 'Archivo Variable', system-ui, sans-serif;
+  --font-heading: 'Titillium Web', system-ui, sans-serif;
+
+  --color-navy: #0f2537;
+  --color-navy-soft: #1b3850;
+  --color-accent: #0a6fb7;
+  --color-accent-dark: #085a95;
+  --color-ink: #1f2d3d;
+  --color-muted: #5b6b7c;
+  --color-line: #e2e8f0;
+  --color-field: #8a99a8;
+  --color-canvas: #f4f6f8;
+  --color-danger: #b3261e;
+  --color-success: #1d6b45;
+  --color-warning: #8a5a00;
+
+  --radius-sm: 3px;
+  --radius-md: 4px;
+}
+
+@layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  dialog {
+    margin: auto;
+  }
+
+  dialog::backdrop {
+    background: rgb(15 37 55 / 0.55);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}
