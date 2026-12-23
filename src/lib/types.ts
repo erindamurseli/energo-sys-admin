@@ -12,7 +12,6 @@ export interface ContentItem {
   slug: string;
   title: string;
   status: Status;
-  isExample: boolean;
   coverId: string | null;
   category: string | null;
   publishedOn: string | null;

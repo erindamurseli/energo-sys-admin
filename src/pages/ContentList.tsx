@@ -104,7 +104,6 @@ export function ContentList({ kind }: { kind: ContentKind }) {
                     </td>
                     <td className={`${cell} max-md:p-0`}>
                       {status === 'trash' ? <span className="font-semibold">{item.title}</span> : <Link to={editUrl} className="font-semibold text-accent hover:underline">{item.title}</Link>}
-                      {item.isExample && <span className="ml-2 text-sm text-muted">Shembull</span>}
                       <div className="mt-1 flex flex-wrap gap-x-4 text-sm">
                         {status === 'trash' ? (
                           <button type="button" disabled={isBusy} className="text-accent hover:underline" onClick={() => run(() => api('POST', `/${kind}/${item.id}/restore`), 'U rikthye si draft.')}>
@@ -124,7 +123,7 @@ export function ContentList({ kind }: { kind: ContentKind }) {
                     <td className={`${cell} max-md:p-0 max-md:pt-2 max-md:text-sm`}>{item.category ?? <span className="text-muted">Pa kategori</span>}</td>
                     <td className={`${cell} max-md:p-0 max-md:pt-1`}><StatusBadge status={item.status} /></td>
                     <td className={`${cell} text-sm whitespace-nowrap max-md:p-0 max-md:pt-1`}>
-                      {kind === 'projects' ? formatDate(item.updatedAt) : item.publishedOn ? formatDate(item.publishedOn) : <span className="text-muted">{sq.toConfirm}</span>}
+                      {kind === 'projects' ? formatDate(item.updatedAt) : item.publishedOn ? formatDate(item.publishedOn) : <span className="text-muted">{sq.noDate}</span>}
                     </td>
                     {canReorder && (
                       <td className={`${cell} pr-5 whitespace-nowrap max-md:col-start-2 max-md:p-0`}>

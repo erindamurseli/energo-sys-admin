@@ -171,7 +171,7 @@ export const sectionEditors: { [Key in SectionKey]: Editor<SectionContent[Key]> 
   },
   team: {
     title: 'Ekipi ynë',
-    note: 'Përdorni vetëm portrete të vërteta të ekipit. Pa foto, shfaqet një vizatim me “Për t’u konfirmuar”.',
+    note: 'Përdorni vetëm portrete të vërteta të ekipit. Pa foto, shfaqet një vizatim.',
     Fields: ({ path, value, set }) => (
       <>
         <HeadingFields path={path} value={value} set={set} />

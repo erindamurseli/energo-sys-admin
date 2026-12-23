@@ -5,13 +5,13 @@ beforeAll(prepareDatabase);
 
 const editable = ({ id: _id, updatedAt: _updated, deletedAt: _deleted, ...fields }: Record<string, unknown>) => fields;
 const draft = {
-  slug: 'projekt-i-ri', status: 'draft', title: 'Projekt i ri', categoryId: null, serviceSlug: null, summary: '', isExample: false,
+  slug: 'projekt-i-ri', status: 'draft', title: 'Projekt i ri', categoryId: null, serviceSlug: null, summary: '',
   client: '', location: null, year: null, coverId: null, overview: [], challenge: { text: [], photo: null },
   solution: { text: [], points: [], photo: null }, steps: [], specs: [], gallery: [], seoTitle: null, seoDescription: null,
 };
 const draftPost = {
   slug: 'artikull-i-ri', status: 'draft', title: 'Artikull i ri', categoryId: null, serviceSlug: null, summary: '', description: '',
-  isExample: false, publishedOn: null, author: null, coverId: null, body: [], tagIds: [], seoTitle: null, seoDescription: null,
+  publishedOn: null, author: null, coverId: null, body: [], tagIds: [], seoTitle: null, seoDescription: null,
 };
 
 describe('existing content', () => {

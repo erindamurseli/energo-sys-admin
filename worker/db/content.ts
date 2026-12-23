@@ -31,7 +31,7 @@ export async function listContent(db: D1Database, table: ContentTable, query: Co
   const [rows, counts] = await db.batch<Record<string, unknown>>([
     db
       .prepare(
-        `SELECT item.id, item.slug, item.title, item.status, item.is_example, item.cover_media_id, item.service_slug,
+        `SELECT item.id, item.slug, item.title, item.status, item.cover_media_id, item.service_slug,
                 ${date} AS published_on, item.updated_at, item.deleted_at, item.version, category.name AS category
          FROM ${table} AS item LEFT JOIN categories AS category ON category.id = item.category_id
          WHERE ${matching} AND ${inStatus[query.status]}
@@ -54,7 +54,6 @@ export async function listContent(db: D1Database, table: ContentTable, query: Co
       slug: row.slug as string,
       title: row.title as string,
       status: row.status as Status,
-      isExample: row.is_example === 1,
       coverId: row.cover_media_id as string | null,
       category: row.category as string | null,
       serviceSlug: row.service_slug as string | null,

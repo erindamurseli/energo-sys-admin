@@ -1,7 +1,7 @@
 import { projectSchema, type ProjectInput } from '../../shared/schemas.ts';
 import { EditLayout } from '../components/EditLayout.tsx';
 import { EditLoader, type EditOptions } from '../components/EditLoader.tsx';
-import { CheckField, Repeater, SelectField, TextField, TextList, TitleTextFields } from '../components/fields.tsx';
+import { Repeater, SelectField, TextField, TextList, TitleTextFields } from '../components/fields.tsx';
 import { PhotoField, PhotoListField } from '../components/MediaPicker.tsx';
 import { SeoFields } from '../components/SeoFields.tsx';
 import { Panel } from '../components/ui.tsx';
@@ -10,7 +10,7 @@ import type { SavedProject } from '../lib/types.ts';
 import { useEditor } from '../lib/useEditor.ts';
 
 const empty: ProjectInput = {
-  slug: '', status: 'draft', title: '', categoryId: null, serviceSlug: null, summary: '', isExample: false, client: null,
+  slug: '', status: 'draft', title: '', categoryId: null, serviceSlug: null, summary: '', client: null,
   location: null, year: null, coverId: null, overview: [''], challenge: { text: [], photo: null },
   solution: { text: [], points: [], photo: null }, steps: [], specs: [], gallery: [], seoTitle: null, seoDescription: null,
 };
@@ -63,11 +63,11 @@ function Form({ saved, options }: { saved: SavedProject | undefined; options: Ed
           </Panel>
           <Panel title="Specifikat teknike">
             <div className="p-5">
-              <Repeater name="specs" label={`Vlera bosh shfaqet si “${sq.toConfirm}”`} what="specifikë" items={draft.specs} empty={{ label: '', value: null }} onChange={(specs) => change({ specs })}>
+              <Repeater name="specs" label="Specifikat pa vlerë nuk shfaqen në faqe" what="specifikë" items={draft.specs} empty={{ label: '', value: null }} onChange={(specs) => change({ specs })}>
                 {(spec, set, path) => (
                   <div className="grid gap-2 sm:grid-cols-2">
                     <TextField name={`${path}.label`} label="Emri i specifikës" hideLabel placeholder="p.sh. Fuqia e instaluar" value={spec.label} onChange={(label) => set({ ...spec, label })} />
-                    <TextField name={`${path}.value`} label="Vlera" hideLabel placeholder={sq.toConfirm} value={spec.value} onChange={(value) => set({ ...spec, value: value || null })} />
+                    <TextField name={`${path}.value`} label="Vlera" hideLabel placeholder={sq.empty} value={spec.value} onChange={(value) => set({ ...spec, value: value || null })} />
                   </div>
                 )}
               </Repeater>
@@ -96,10 +96,9 @@ function Form({ saved, options }: { saved: SavedProject | undefined; options: Ed
           </Panel>
           <Panel title="Të dhënat e projektit">
             <div className="space-y-4 p-5">
-              <TextField name="client" label="Klienti" placeholder={sq.toConfirm} value={draft.client} onChange={(client) => change({ client: client || null })} hint="Vetëm me lejen e klientit." />
-              <TextField name="location" label="Vendi" placeholder={sq.toConfirm} value={draft.location} onChange={(location) => change({ location: location || null })} />
-              <TextField name="year" label="Viti" placeholder={sq.toConfirm} value={draft.year} onChange={(year) => change({ year: year || null })} />
-              <CheckField label="Projekt shembull" hint="Shfaq njoftimin se nuk është projekt i realizuar." checked={draft.isExample} onChange={(isExample) => change({ isExample })} />
+              <TextField name="client" label="Klienti" placeholder={sq.empty} value={draft.client} onChange={(client) => change({ client: client || null })} hint="Vetëm me lejen e klientit." />
+              <TextField name="location" label="Vendi" placeholder={sq.empty} value={draft.location} onChange={(location) => change({ location: location || null })} />
+              <TextField name="year" label="Viti" placeholder={sq.empty} value={draft.year} onChange={(year) => change({ year: year || null })} />
             </div>
           </Panel>
         </>

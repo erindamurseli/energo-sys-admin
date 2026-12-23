@@ -64,11 +64,11 @@ function Form({ saved }: { saved: Values }) {
         <Panel key={group.title} title={group.title}>
           <div className="grid gap-5 p-5 sm:grid-cols-2">
             {group.fields.map(({ key, label, type, hint, placeholder }) => (
-              <TextField key={key} name={key} label={label} type={type} hint={hint} placeholder={placeholder ?? (key === 'email' ? undefined : sq.toConfirm)} value={settings[key]} onChange={(text) => change({ [key]: key === 'email' ? text : text || null })} />
+              <TextField key={key} name={key} label={label} type={type} hint={hint} placeholder={placeholder ?? (key === 'email' ? undefined : sq.empty)} value={settings[key]} onChange={(text) => change({ [key]: key === 'email' ? text : text || null })} />
             ))}
           </div>
           <p className="border-t border-line px-5 py-3 text-sm text-muted">
-            {group.title === 'Rrjetet sociale' ? 'Rrjetet bosh nuk shfaqen në faqe.' : `Fushat bosh shfaqen në faqe si “${sq.toConfirm}”.`}
+            Fushat bosh nuk shfaqen në faqe.
           </p>
         </Panel>
       ))}

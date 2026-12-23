@@ -2,7 +2,7 @@ import { postSchema, type ArticleBlock, type PostInput } from '../../shared/sche
 import { BlockEditor } from '../components/BlockEditor.tsx';
 import { EditLayout } from '../components/EditLayout.tsx';
 import { EditLoader, type EditOptions } from '../components/EditLoader.tsx';
-import { CheckField, SelectField, TextField } from '../components/fields.tsx';
+import { SelectField, TextField } from '../components/fields.tsx';
 import { PhotoField } from '../components/MediaPicker.tsx';
 import { SeoFields } from '../components/SeoFields.tsx';
 import { TagSelector } from '../components/TagSelector.tsx';
@@ -12,7 +12,7 @@ import type { SavedPost } from '../lib/types.ts';
 import { useEditor } from '../lib/useEditor.ts';
 
 const empty: PostInput = {
-  slug: '', status: 'draft', title: '', categoryId: null, serviceSlug: null, summary: '', description: '', isExample: false,
+  slug: '', status: 'draft', title: '', categoryId: null, serviceSlug: null, summary: '', description: '',
   publishedOn: null, author: null, coverId: null, body: [{ type: 'paragraph', text: '' }], tagIds: [], seoTitle: null, seoDescription: null,
 };
 
@@ -63,9 +63,8 @@ function Form({ saved, options }: { saved: SavedPost | undefined; options: EditO
           </Panel>
           <Panel title="Data dhe autori">
             <div className="space-y-4 p-5">
-              <TextField name="publishedOn" type="date" label="Data e publikimit" value={draft.publishedOn} onChange={(date) => change({ publishedOn: date || null })} hint={`Bosh: “${sq.toConfirm}”.`} />
-              <TextField name="author" label="Autori" placeholder={sq.toConfirm} value={draft.author} onChange={(author) => change({ author: author || null })} />
-              <CheckField label="Artikull shembull" hint="Shfaq njoftimin se teksti nuk është miratuar." checked={draft.isExample} onChange={(isExample) => change({ isExample })} />
+              <TextField name="publishedOn" type="date" label="Data e publikimit" value={draft.publishedOn} onChange={(date) => change({ publishedOn: date || null })} hint="Bosh: data nuk shfaqet." />
+              <TextField name="author" label="Autori" placeholder={sq.empty} value={draft.author} onChange={(author) => change({ author: author || null })} />
             </div>
           </Panel>
         </>

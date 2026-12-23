@@ -1,7 +1,8 @@
 /** Labels used in more than one place. One-off sentences stay next to their screen. */
 export const sq = {
   brand: 'Energo Sys',
-  toConfirm: 'Për t’u konfirmuar',
+  empty: 'Bosh: nuk shfaqet',
+  noDate: 'Pa datë',
   nav: {
     dashboard: 'Paneli',
     pages: 'Faqet',
