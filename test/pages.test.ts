@@ -75,6 +75,7 @@ it('refuses content the site cannot display', async () => {
   expect(await problems((page) => (page.sections.hero.primary.href = 'javascript:alert(1)'))).toEqual(['sections.hero.primary.href']);
   expect(await problems((page) => (page.sections.hero.primary.href = '//evil.example'))).toEqual(['sections.hero.primary.href']);
   expect(await problems((page) => (page.sections.features.items[0].icon = 'raketë'))).toEqual(['sections.features.items.0.icon']);
+  expect(await problems((page) => (page.sections.reviews.items[0].rating = 6))).toEqual(['sections.reviews.items.0.rating']);
   expect(await problems((page) => delete page.sections.faq)).toEqual(['sections.faq']);
   expect((await send('GET', '/pages/nuk-ekziston')).status).toBe(404);
   expect((await send('GET', '/pages/constructor')).status).toBe(404);

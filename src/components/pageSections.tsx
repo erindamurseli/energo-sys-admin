@@ -3,7 +3,7 @@ import { useContext, useId, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { Action, SectionContent, SectionKey } from '../../shared/pages.ts';
 import { TextBlockEditor } from './BlockEditor.tsx';
-import { ErrorsContext, Repeater, TextField, TextList, TitleTextFields } from './fields.tsx';
+import { ErrorsContext, Repeater, SelectField, TextField, TextList, TitleTextFields } from './fields.tsx';
 import { IconField } from './IconField.tsx';
 import { PhotoField } from './MediaPicker.tsx';
 
@@ -193,6 +193,28 @@ export const sectionEditors: { [Key in SectionKey]: Editor<SectionContent[Key]> 
     title: 'Çfarë përfshin çdo shërbim: titulli',
     note: <>Kartelat ndryshohen te <Link to="/sherbimet" className="text-accent hover:underline">Shërbimet</Link>.</>,
     Fields: Heading,
+  },
+  reviews: {
+    title: 'Vlerësimet e klientëve',
+    note: 'Shkruani vetëm vlerësime të vërteta, me lejen e klientit. Kartela pa emër ose pa vlerësim nuk shfaqet në faqe. Seksioni del vetë sapo të publikohet vlerësimi i parë.',
+    Fields: ({ path, value, set }) => (
+      <>
+        <HeadingFields path={path} value={value} set={set} />
+        <Repeater name={`${path}.items`} label="Kartelat (deri në 9)" what="vlerësim" items={value.items} empty={{ name: '', service: '', rating: 5, quote: '' }} onChange={(items) => set({ items })}>
+          {(item, change, row) => (
+            <div className="space-y-4 rounded-md border border-line p-4">
+              <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_8rem]">
+                <TextField name={`${row}.name`} label="Emri i klientit" max={80} value={item.name} onChange={(name) => change({ ...item, name })} />
+                <TextField name={`${row}.service`} label="Shërbimi" max={80} value={item.service} onChange={(service) => change({ ...item, service })} />
+                <SelectField name={`${row}.rating`} label="Yjet" placeholder="Zgjidhni" options={['5', '4', '3', '2', '1'].map((stars) => ({ value: stars, label: stars }))} value={String(item.rating || '')} onChange={(stars) => change({ ...item, rating: Number(stars) })} />
+              </div>
+              <TextField name={`${row}.quote`} label="Vlerësimi, me fjalët e klientit" multiline rows={3} max={600} value={item.quote} onChange={(quote) => change({ ...item, quote })} />
+            </div>
+          )}
+        </Repeater>
+        <ActionFields path={`${path}.action`} label="Butoni" value={value.action} onChange={(action) => set({ action })} />
+      </>
+    ),
   },
   faq: {
     title: 'Pyetje të shpeshta',

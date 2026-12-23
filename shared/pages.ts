@@ -52,6 +52,12 @@ const team = z.strictObject({
   ...heading,
   members: z.array(z.strictObject({ name: required(80), role: required(80), photo })).min(1).max(12),
 });
+/** Empty until a client gives a real review: the site hides such a card, and the section while all are empty. */
+const reviews = z.strictObject({
+  ...heading,
+  items: z.array(z.strictObject({ name: text(80), service: text(80), rating: z.number().int().min(1).max(5), quote: text(600) })).min(1).max(9),
+  action,
+});
 const faq = z.strictObject({
   ...heading,
   text: required(300),
@@ -83,7 +89,7 @@ export const pageSchemas = {
   home: page(
     {
       hero, features, about, services: plainHeading, process, why, stats, projects: headingAction, team,
-      offers: plainHeading, faq, blog: headingAction, cta,
+      offers: plainHeading, reviews, faq, blog: headingAction, cta,
     },
     z.null(),
   ),
@@ -122,6 +128,7 @@ export interface SectionContent {
   gallery: z.infer<typeof headingAction>;
   team: z.infer<typeof team>;
   offers: z.infer<typeof plainHeading>;
+  reviews: z.infer<typeof reviews>;
   faq: z.infer<typeof faq>;
   blog: z.infer<typeof headingAction>;
   listing: { title: string };
