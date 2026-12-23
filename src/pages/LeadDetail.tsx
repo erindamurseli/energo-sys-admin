@@ -51,7 +51,7 @@ function Detail({ saved }: { saved: Lead }) {
         <Panel title={lead.name} aside={<span className="text-sm whitespace-nowrap text-muted">{formatDateTime(lead.createdAt)}</span>}>
           <div className="space-y-4 p-5">
             <div className="flex flex-wrap gap-x-8">
-              <a href={`mailto:${encodeURIComponent(lead.email).replace('%40', '@')}`} className={contact}><Mail size={16} aria-hidden /> {lead.email}</a>
+              {lead.email && <a href={`mailto:${encodeURIComponent(lead.email).replace('%40', '@')}`} className={contact}><Mail size={16} aria-hidden /> {lead.email}</a>}
               {lead.phone && <a href={`tel:${lead.phone.replace(/[^+\d]/g, '')}`} className={contact}><Phone size={16} aria-hidden /> {lead.phone}</a>}
             </div>
             <p><span className="text-muted">Shërbimi:</span> {lead.service ?? 'Pa shërbim'}</p>
