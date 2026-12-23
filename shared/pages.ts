@@ -93,7 +93,7 @@ export const pageSchemas = {
     },
     z.null(),
   ),
-  'rreth-nesh': page({ about, process, why, stats, offers: plainHeading, cta }, photo),
+  'rreth-nesh': page({ about, process, why, stats, offers: plainHeading, faq, cta }, photo),
   sherbimet: page({ services: plainHeading, faq, cta }, photo),
   projektet: page({ gallery: headingAction, cta }, photo),
   blog: page({ listing: z.strictObject({ title: required(120) }), cta }, photo),
