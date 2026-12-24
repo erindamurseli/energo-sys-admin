@@ -80,9 +80,16 @@ function Form({ slug, saved, services, onDiscarded }: { slug: PageSlug; saved: S
     }
   }
 
+  const saveButtons = (
+    <>
+      <Button variant="primary" disabled={isSaving || isDiscarding} onClick={() => form.save('publish')}>{isSaving ? 'Duke u ruajtur…' : 'Publiko'}</Button>
+      <Button disabled={isSaving || isDiscarding} onClick={() => form.save('draft')}>Ruaj ndryshimet</Button>
+    </>
+  );
   return (
     <FormLayout
       form={form}
+      saveButtons={saveButtons}
       savePanel={
         <Panel title="Publikimi">
           <dl className="space-y-2 px-5 py-4 text-sm">
@@ -93,15 +100,14 @@ function Form({ slug, saved, services, onDiscarded }: { slug: PageSlug; saved: S
             {isDirty ? 'Keni ndryshime të paruajtura.' : isDraft ? 'Drafti është ruajtur. Vizitorët shohin ende versionin e fundit të publikuar.' : 'Gjithçka është e publikuar.'}
           </p>
           <div className="grid gap-2 px-5 pt-3 pb-4">
-            <Button variant="primary" disabled={isSaving || isDiscarding} onClick={() => form.save('publish')}>{isSaving ? 'Duke u ruajtur…' : 'Publiko'}</Button>
-            <Button disabled={isSaving || isDiscarding} onClick={() => form.save('draft')}>Ruaj ndryshimet</Button>
+            <div className="grid gap-2 max-lg:hidden">{saveButtons}</div>
             <p className="text-sm text-muted">“Ruaj ndryshimet” i mban si draft, pa i shfaqur në faqe.</p>
           </div>
           <div className="flex flex-wrap justify-between gap-3 border-t border-line px-5 py-3 text-sm font-semibold">
-            <a href={siteUrl + stored.path} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-accent hover:underline">
+            <a href={siteUrl + stored.path} target="_blank" rel="noreferrer" className="tap inline-flex items-center gap-2 text-accent hover:underline">
               Shiko <ExternalLink size={14} aria-hidden />
             </a>
-            {isDraft && <button type="button" disabled={isSaving || isDiscarding} className="text-danger hover:underline" onClick={discard}>Hidh draftin</button>}
+            {isDraft && <button type="button" disabled={isSaving || isDiscarding} className="tap text-danger hover:underline" onClick={discard}>Hidh draftin</button>}
           </div>
         </Panel>
       }

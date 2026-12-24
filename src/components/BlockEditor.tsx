@@ -15,7 +15,7 @@ function KindButtons<Block extends { type: string }>({ kinds, onAdd }: { kinds: 
   return (
     <div className="flex flex-wrap gap-2">
       {kinds.map(({ label, icon: Icon, empty }) => (
-        <button key={empty.type} type="button" onClick={() => onAdd(empty)} className="inline-flex min-h-9 items-center gap-2 rounded-md border border-line bg-white px-3 text-sm font-semibold transition-colors hover:border-accent hover:text-accent">
+        <button key={empty.type} type="button" onClick={() => onAdd(empty)} className="inline-flex min-h-9 max-lg:min-h-11 items-center gap-2 rounded-md border border-line bg-white px-3 text-sm font-semibold transition-colors hover:border-accent hover:text-accent">
           <Icon size={15} aria-hidden /> {label}
         </button>
       ))}
@@ -38,7 +38,7 @@ function BlockList<Block extends { type: string }>({ name, kinds, blocks, onChan
         {blocks.map((block, index) => {
           const { label, icon: Icon } = kinds.find((kind) => kind.empty.type === block.type)!;
           return (
-            <li key={index} className="border-b border-line px-5 py-3">
+            <li key={index} className="border-b border-line px-5 py-3 max-sm:px-4">
               <div className="mb-1 flex items-center justify-between">
                 <span className="inline-flex items-center gap-2 text-sm font-semibold text-muted">
                   <Icon size={15} aria-hidden /> {label}
@@ -50,7 +50,7 @@ function BlockList<Block extends { type: string }>({ name, kinds, blocks, onChan
                     title="Shto bllok këtu poshtë"
                     aria-expanded={insertAfter === index}
                     onClick={() => setInsertAfter(insertAfter === index ? null : index)}
-                    className="inline-flex size-9 items-center justify-center rounded-md text-muted transition-colors hover:bg-canvas hover:text-ink"
+                    className="inline-flex size-9 max-lg:size-11 items-center justify-center rounded-md text-muted transition-colors hover:bg-canvas hover:text-ink"
                   >
                     <Plus size={17} aria-hidden />
                   </button>

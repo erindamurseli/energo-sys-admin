@@ -1,5 +1,5 @@
 import { Pencil, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { categorySchema, fieldErrors, tagSchema } from '../../shared/schemas.ts';
 import { useFeedback } from '../components/Feedback.tsx';
 import { ErrorsContext, TextField } from '../components/fields.tsx';
@@ -24,6 +24,7 @@ export function Taxonomy({ kind }: { kind: Kind }) {
   const path = isTag ? '/tags' : '/categories';
   const { data, error, reload } = useLoad<Row[]>(isTag ? path : `${path}?type=${kind}`);
   const { notify, confirm } = useFeedback();
+  const formTop = useRef<HTMLDivElement>(null);
   const [editing, setEditing] = useState<Row | null>(null);
   const [form, setForm] = useState(blank);
   const [hasOwnSlug, setHasOwnSlug] = useState(false);
@@ -35,6 +36,8 @@ export function Taxonomy({ kind }: { kind: Kind }) {
     setForm(row ? { name: row.name, slug: row.slug, description: row.description ?? '' } : blank);
     setHasOwnSlug(row !== null);
     setErrors({});
+    // On small screens the form is above the list, often out of view.
+    if (row) formTop.current?.scrollIntoView({ block: 'nearest' });
   }
 
   async function save() {
@@ -70,35 +73,37 @@ export function Taxonomy({ kind }: { kind: Kind }) {
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
-      <Panel title={editing ? 'Ndrysho' : isTag ? 'Shto etiketë' : 'Shto kategori'}>
-        <ErrorsContext value={errors}>
-          <form
-            className="space-y-4 p-5"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void save();
-            }}
-          >
-            <TextField name="name" label="Emri" value={form.name} onChange={(name) => setForm({ ...form, name, slug: hasOwnSlug ? form.slug : slugify(name) })} />
-            <TextField
-              name="slug"
-              label="Adresa (slug)"
-              value={form.slug}
-              disabled={editing !== null}
-              hint={editing ? 'Nuk ndryshohet pas krijimit.' : undefined}
-              onChange={(slug) => {
-                setHasOwnSlug(true);
-                setForm({ ...form, slug });
+      <div ref={formTop}>
+        <Panel title={editing ? 'Ndrysho' : isTag ? 'Shto etiketë' : 'Shto kategori'}>
+          <ErrorsContext value={errors}>
+            <form
+              className="space-y-4 p-5"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void save();
               }}
-            />
-            {!isTag && <TextField name="description" label="Përshkrimi" multiline max={170} value={form.description} onChange={(description) => setForm({ ...form, description })} hint={kind === 'blog' ? 'Shfaqet në Google për faqen e kategorisë.' : 'Opsional.'} />}
-            <div className="flex gap-3">
-              <Button type="submit" variant="primary" disabled={isSaving}>{sq.actions.save}</Button>
-              {editing && <Button onClick={() => open(null)}>{sq.actions.cancel}</Button>}
-            </div>
-          </form>
-        </ErrorsContext>
-      </Panel>
+            >
+              <TextField name="name" label="Emri" value={form.name} onChange={(name) => setForm({ ...form, name, slug: hasOwnSlug ? form.slug : slugify(name) })} />
+              <TextField
+                name="slug"
+                label="Adresa (slug)"
+                value={form.slug}
+                disabled={editing !== null}
+                hint={editing ? 'Nuk ndryshohet pas krijimit.' : undefined}
+                onChange={(slug) => {
+                  setHasOwnSlug(true);
+                  setForm({ ...form, slug });
+                }}
+              />
+              {!isTag && <TextField name="description" label="Përshkrimi" multiline max={170} value={form.description} onChange={(description) => setForm({ ...form, description })} hint={kind === 'blog' ? 'Shfaqet në Google për faqen e kategorisë.' : 'Opsional.'} />}
+              <div className="flex gap-3">
+                <Button type="submit" variant="primary" disabled={isSaving}>{sq.actions.save}</Button>
+                {editing && <Button onClick={() => open(null)}>{sq.actions.cancel}</Button>}
+              </div>
+            </form>
+          </ErrorsContext>
+        </Panel>
+      </div>
       <div className="space-y-4">
         {error && <LoadError message={error} onRetry={reload} />}
         <Panel>

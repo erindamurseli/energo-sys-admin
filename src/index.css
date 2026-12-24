@@ -47,6 +47,24 @@
     line-height: 1.25;
   }
 
+  /* The top bar, and the save bar on small screens, must not cover a focused field. */
+  html {
+    scroll-padding-block: 5rem 7rem;
+  }
+
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  /* iPhones zoom in on fields with smaller text. */
+  @variant max-lg {
+    input,
+    select,
+    textarea {
+      font-size: 1rem;
+    }
+  }
+
   button:not(:disabled),
   summary {
     cursor: pointer;
@@ -63,6 +81,15 @@
 
   dialog::backdrop {
     background: rgb(15 37 55 / 0.55);
+  }
+}
+
+/* Text links and text buttons that a finger must hit on small screens. */
+@utility tap {
+  @variant max-lg {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
   }
 }
 

@@ -54,7 +54,7 @@ function Form({ saved }: { saved: SavedService }) {
     <FormLayout
       form={form}
       saveExtra={
-        <a href={address} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-accent hover:underline">
+        <a href={address} target="_blank" rel="noreferrer" className="tap inline-flex items-center gap-2 text-sm font-semibold text-accent hover:underline">
           Shiko faqen e shërbimit <ExternalLink size={14} aria-hidden />
         </a>
       }

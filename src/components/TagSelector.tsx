@@ -32,8 +32,8 @@ export function TagSelector({ selected, onChange }: { selected: number[]; onChan
       <ul className="mb-3 max-h-48 space-y-1 overflow-y-auto">
         {tags.map((tag) => (
           <li key={tag.id}>
-            <label className="flex min-h-7 items-center gap-3">
-              <input type="checkbox" className="size-4 accent-accent" checked={selected.includes(tag.id)} onChange={(event) => onChange(event.target.checked ? [...selected, tag.id] : selected.filter((id) => id !== tag.id))} />
+            <label className="flex min-h-7 max-lg:min-h-11 items-center gap-3">
+              <input type="checkbox" className="size-4 max-lg:size-5 accent-accent" checked={selected.includes(tag.id)} onChange={(event) => onChange(event.target.checked ? [...selected, tag.id] : selected.filter((id) => id !== tag.id))} />
               {tag.name}
             </label>
           </li>

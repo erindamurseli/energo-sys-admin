@@ -32,7 +32,7 @@ export function Dashboard() {
         ))}
       </ul>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_17rem]">
-        <Panel title="Kërkesat e fundit" aside={<Link to="/kerkesat" className="text-sm font-semibold text-accent hover:underline">Shiko të gjitha</Link>}>
+        <Panel title="Kërkesat e fundit" aside={<Link to="/kerkesat" className="tap text-sm font-semibold text-accent hover:underline">Shiko të gjitha</Link>}>
           {recentLeads.length === 0 ? (
             <p className="px-5 py-10 text-center text-muted">Ende nuk ka kërkesa. Ato që vijnë nga formulari i kontaktit shfaqen këtu.</p>
           ) : (
@@ -47,9 +47,9 @@ export function Dashboard() {
               </thead>
               <tbody>
                 {recentLeads.map((lead) => (
-                  <tr key={lead.id} className="border-b border-line last:border-0 max-md:grid max-md:gap-1 max-md:px-5 max-md:py-4">
+                  <tr key={lead.id} className="border-b border-line last:border-0 max-md:relative max-md:grid max-md:gap-1 max-md:px-5 max-md:py-4">
                     <td className="px-5 py-3 max-md:p-0">
-                      <Link to={`/kerkesat/${lead.id}`} className="block font-semibold text-accent hover:underline">{lead.name}</Link>
+                      <Link to={`/kerkesat/${lead.id}`} className="block font-semibold text-accent hover:underline max-md:after:absolute max-md:after:inset-0">{lead.name}</Link>
                       <span className="text-sm break-all text-muted">{lead.email}</span>
                     </td>
                     <td className="px-3 py-3 max-md:p-0">{lead.service ?? 'Pa shërbim'}</td>

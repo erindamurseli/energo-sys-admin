@@ -44,7 +44,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
   return (
     <FeedbackContext value={value}>
       {children}
-      <div aria-live="polite" className="fixed right-4 bottom-4 left-4 z-50 flex justify-end pointer-events-none">
+      <div aria-live="polite" className="fixed right-4 bottom-4 left-4 z-50 flex justify-end max-lg:top-20 max-lg:bottom-auto pointer-events-none">
         {notice && (
           <p
             key={notice.id}

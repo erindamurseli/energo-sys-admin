@@ -23,9 +23,9 @@ export function Services() {
                   {service.title}
                 </Link>
                 <p className="text-sm text-muted">{service.menuText}</p>
-                <p className="mt-1 flex gap-4 text-sm">
-                  <Link to={`/sherbimet/${service.slug}`} aria-label={`${sq.actions.edit}: ${service.title}`} className="text-accent hover:underline">{sq.actions.edit}</Link>
-                  <a href={`${siteUrl}/sherbimet/${service.slug}/`} target="_blank" rel="noreferrer" aria-label={`${sq.actions.view}: ${service.title}`} className="text-accent hover:underline">{sq.actions.view}</a>
+                <p className="mt-1 flex gap-4 text-sm max-lg:mt-0">
+                  <Link to={`/sherbimet/${service.slug}`} aria-label={`${sq.actions.edit}: ${service.title}`} className="tap text-accent hover:underline">{sq.actions.edit}</Link>
+                  <a href={`${siteUrl}/sherbimet/${service.slug}/`} target="_blank" rel="noreferrer" aria-label={`${sq.actions.view}: ${service.title}`} className="tap text-accent hover:underline">{sq.actions.view}</a>
                 </p>
               </div>
               <p className="text-sm whitespace-nowrap text-muted max-sm:hidden">Ndryshuar {formatDate(service.updatedAt)}</p>

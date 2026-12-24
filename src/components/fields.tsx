@@ -111,7 +111,7 @@ export function move<T>(items: T[], from: number, to: number): T[] {
 export function RowControls({ index, count, what, onMove, onRemove }: { index: number; count: number; what: string; onMove: (to: number) => void; onRemove: () => void }) {
   const position = `${what} ${index + 1}`;
   return (
-    <div className="flex shrink-0">
+    <div className="flex shrink-0 max-sm:justify-end">
       <IconButton icon={ArrowUp} label={`Zhvendos lart: ${position}`} disabled={index === 0} onClick={() => onMove(index - 1)} />
       <IconButton icon={ArrowDown} label={`Zhvendos poshtë: ${position}`} disabled={index === count - 1} onClick={() => onMove(index + 1)} />
       <IconButton icon={Trash2} label={`Hiq: ${position}`} onClick={onRemove} />
@@ -135,7 +135,7 @@ export function Repeater<T>({ name, label, what, items, onChange, empty, childre
       <legend className="mb-2 text-sm font-semibold">{label}</legend>
       <ul className="space-y-3">
         {items.map((item, index) => (
-          <li key={index} className="flex items-start gap-1">
+          <li key={index} className="flex items-start gap-1 max-sm:flex-col max-sm:items-stretch max-sm:border-b max-sm:border-line">
             <div className="min-w-0 flex-1">{children(item, (next) => onChange(items.with(index, next)), `${name}.${index}`)}</div>
             <RowControls index={index} count={items.length} what={what} onMove={(to) => onChange(move(items, index, to))} onRemove={() => onChange(items.toSpliced(index, 1))} />
           </li>

@@ -3,7 +3,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-router';
 import { sq } from '../i18n/sq.ts';
 
-const button = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-md px-4 font-semibold transition-colors disabled:opacity-55';
+const button = 'inline-flex min-h-10 max-lg:min-h-11 items-center justify-center gap-2 rounded-md px-4 font-semibold transition-colors disabled:opacity-55';
 const variants = {
   primary: `${button} bg-accent text-white enabled:hover:bg-accent-dark [a&]:hover:bg-accent-dark`,
   secondary: `${button} border border-field bg-white text-ink enabled:hover:border-ink [a&]:hover:border-ink`,
@@ -25,7 +25,7 @@ export function IconButton({ icon: Icon, label, className = '', ...props }: Butt
       type="button"
       aria-label={label}
       title={label}
-      className={`inline-flex size-9 shrink-0 items-center justify-center rounded-md text-muted transition-colors enabled:hover:bg-canvas enabled:hover:text-ink disabled:opacity-35 ${className}`}
+      className={`inline-flex size-9 max-lg:size-11 shrink-0 items-center justify-center rounded-md text-muted transition-colors enabled:hover:bg-canvas enabled:hover:text-ink disabled:opacity-35 ${className}`}
       {...props}
     >
       <Icon size={17} aria-hidden />

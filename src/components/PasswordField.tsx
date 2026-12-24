@@ -15,8 +15,8 @@ export function PasswordField({ name, label, value, onChange, autoComplete, hint
   const [isVisible, setIsVisible] = useState(startsVisible);
   return (
     <div className="relative">
-      <TextField name={name} label={label} type={isVisible ? 'text' : 'password'} autoComplete={autoComplete} value={value} onChange={onChange} hint={hint} className="[&_input]:pr-11" />
-      <IconButton icon={isVisible ? EyeOff : Eye} label={isVisible ? 'Fshihe fjalëkalimin' : 'Shfaqe fjalëkalimin'} className="absolute top-6.5 right-1" onClick={() => setIsVisible(!isVisible)} />
+      <TextField name={name} label={label} type={isVisible ? 'text' : 'password'} autoComplete={autoComplete} value={value} onChange={onChange} hint={hint} className="[&_input]:pr-12" />
+      <IconButton icon={isVisible ? EyeOff : Eye} label={isVisible ? 'Fshihe fjalëkalimin' : 'Shfaqe fjalëkalimin'} className="absolute top-6.5 right-1 max-lg:top-6" onClick={() => setIsVisible(!isVisible)} />
     </div>
   );
 }

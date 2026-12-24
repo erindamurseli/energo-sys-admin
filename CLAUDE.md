@@ -18,7 +18,7 @@ React panel and API for the public site in `../energo-sys-ui`. One Cloudflare Wo
 - `shared/schemas.ts`: Zod validation used by the panel and the API. Allowed content must match the types in `../energo-sys-ui/src/types`
 - `shared/pages.ts`: the same for the static pages, one schema per page; it must match `../energo-sys-ui/src/types/page.ts`. Each section's form is in `src/components/pageSections.tsx`
 - `worker/`: Hono API under `/api`. `routes/` per area, `db/` queries, `middleware/auth.ts` session and role checks
-- `src/`: React panel. `layout/` shell, `pages/` screens, `components/` shared parts, `lib/useEditor.ts` draft and publish saving, `lib/useForm.ts` forms with one Save button, `i18n/sq.ts` repeated labels
+- `src/`: React panel. `layout/` shell, `pages/` screens, `components/` shared parts, `lib/useEditor.ts` draft and publish saving, `lib/useForm.ts` forms with one Save button, `i18n/sq.ts` repeated labels. Below `lg`, `components/SaveBar.tsx` keeps the save buttons at the bottom of the screen; there, fields use 16 px text (iPhones zoom in on less) and tap targets are 44 px (`tap` in `index.css`)
 - `src/lib/siteIcons.ts`: copy of the site icons; keep it equal to `../energo-sys-ui/src/components/icons.ts`
 - Tables live in `../energo-sys-ui/db/migrations`; this project never defines its own
 

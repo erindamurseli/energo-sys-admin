@@ -1,5 +1,7 @@
+import { X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Outlet, ScrollRestoration, useLocation, useMatches } from 'react-router';
+import { sq } from '../i18n/sq.ts';
 import { useSession } from '../lib/session.ts';
 import { Sidebar } from './Sidebar.tsx';
 import { TopBar } from './TopBar.tsx';
@@ -30,6 +32,9 @@ export function AppLayout() {
         className="m-0 h-dvh max-h-none w-64 max-w-[85vw]"
       >
         <Sidebar />
+        <button type="button" aria-label={sq.actions.close} onClick={() => drawer.current?.close()} className="absolute top-4 right-2 inline-flex size-11 items-center justify-center rounded-md text-white focus-visible:outline-white">
+          <X size={20} aria-hidden />
+        </button>
       </dialog>
       <TopBar title={title} onOpenMenu={() => drawer.current?.showModal()} />
       <main id="main" tabIndex={-1} className="mx-auto max-w-7xl p-4 outline-none sm:p-6">

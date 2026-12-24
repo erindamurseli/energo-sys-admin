@@ -104,18 +104,18 @@ export function ContentList({ kind }: { kind: ContentKind }) {
                     </td>
                     <td className={`${cell} max-md:p-0`}>
                       {status === 'trash' ? <span className="font-semibold">{item.title}</span> : <Link to={editUrl} className="font-semibold text-accent hover:underline">{item.title}</Link>}
-                      <div className="mt-1 flex flex-wrap gap-x-4 text-sm">
+                      <div className="mt-1 flex flex-wrap gap-x-4 text-sm max-lg:mt-0">
                         {status === 'trash' ? (
-                          <button type="button" disabled={isBusy} className="text-accent hover:underline" onClick={() => run(() => api('POST', `/${kind}/${item.id}/restore`), 'U rikthye si draft.')}>
+                          <button type="button" disabled={isBusy} className="tap text-accent hover:underline" onClick={() => run(() => api('POST', `/${kind}/${item.id}/restore`), 'U rikthye si draft.')}>
                             {sq.actions.restore}
                           </button>
                         ) : (
                           <>
-                            <Link to={editUrl} aria-label={`${sq.actions.edit}: ${item.title}`} className="text-accent hover:underline">{sq.actions.edit}</Link>
+                            <Link to={editUrl} aria-label={`${sq.actions.edit}: ${item.title}`} className="tap text-accent hover:underline">{sq.actions.edit}</Link>
                             {item.status === 'published' && (
-                              <a href={siteAddress(item.slug)} target="_blank" rel="noreferrer" aria-label={`${sq.actions.view}: ${item.title}`} className="text-accent hover:underline">{sq.actions.view}</a>
+                              <a href={siteAddress(item.slug)} target="_blank" rel="noreferrer" aria-label={`${sq.actions.view}: ${item.title}`} className="tap text-accent hover:underline">{sq.actions.view}</a>
                             )}
-                            <button type="button" disabled={isBusy} aria-label={`${sq.actions.delete}: ${item.title}`} className="text-danger hover:underline" onClick={() => trash(item)}>{sq.actions.delete}</button>
+                            <button type="button" disabled={isBusy} aria-label={`${sq.actions.delete}: ${item.title}`} className="tap text-danger hover:underline" onClick={() => trash(item)}>{sq.actions.delete}</button>
                           </>
                         )}
                       </div>
@@ -126,7 +126,7 @@ export function ContentList({ kind }: { kind: ContentKind }) {
                       {kind === 'projects' ? formatDate(item.updatedAt) : item.publishedOn ? formatDate(item.publishedOn) : <span className="text-muted">{sq.noDate}</span>}
                     </td>
                     {canReorder && (
-                      <td className={`${cell} pr-5 whitespace-nowrap max-md:col-start-2 max-md:p-0`}>
+                      <td className={`${cell} pr-5 whitespace-nowrap max-md:col-start-2 max-md:-ml-3 max-md:p-0`}>
                         <IconButton icon={ArrowUp} label={`Zhvendos lart: ${item.title}`} disabled={index === 0 || isBusy} onClick={() => reorder(index, index - 1)} />
                         <IconButton icon={ArrowDown} label={`Zhvendos poshtë: ${item.title}`} disabled={index === items.length - 1 || isBusy} onClick={() => reorder(index, index + 1)} />
                       </td>

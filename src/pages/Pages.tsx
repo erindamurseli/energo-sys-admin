@@ -29,9 +29,9 @@ export function Pages() {
               <tr key={page.slug} className="border-b border-line last:border-0 hover:bg-canvas/60 max-md:block max-md:p-4">
                 <td className={`${cell} pl-5 max-md:block max-md:p-0`}>
                   <Link to={`/faqet/${page.slug}`} className="font-semibold text-accent hover:underline">{page.title}</Link>
-                  <div className="mt-1 flex gap-4 text-sm">
-                    <Link to={`/faqet/${page.slug}`} aria-label={`${sq.actions.edit}: ${page.title}`} className="text-accent hover:underline">{sq.actions.edit}</Link>
-                    <a href={siteUrl + page.path} target="_blank" rel="noreferrer" aria-label={`${sq.actions.view}: ${page.title}`} className="text-accent hover:underline">{sq.actions.view}</a>
+                  <div className="mt-1 flex gap-4 text-sm max-lg:mt-0">
+                    <Link to={`/faqet/${page.slug}`} aria-label={`${sq.actions.edit}: ${page.title}`} className="tap text-accent hover:underline">{sq.actions.edit}</Link>
+                    <a href={siteUrl + page.path} target="_blank" rel="noreferrer" aria-label={`${sq.actions.view}: ${page.title}`} className="tap text-accent hover:underline">{sq.actions.view}</a>
                   </div>
                 </td>
                 <td className={`${cell} text-sm text-muted max-md:block max-md:p-0 max-md:pt-2`}>{page.path}</td>

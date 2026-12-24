@@ -78,7 +78,7 @@ export function MediaBrowser({ onSelect, onUploaded, uploadAction, version = 0 }
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
         <SearchBox label="Kërko foto" value={search} onChange={searchFor} />
         <Button variant="primary" onClick={() => fileInput.current?.click()}>
-          <Upload size={16} aria-hidden /> Ngarko nga kompjuteri
+          <Upload size={16} aria-hidden /> Ngarko foto
         </Button>
         <input
           ref={fileInput}
@@ -145,10 +145,10 @@ export function PhotoField({ name, label, value, onChange, hideLabel }: { name: 
         <>
           <img src={thumbnail(value)} alt="" className="aspect-[3/2] w-full max-w-80 rounded-md border border-line object-cover" />
           <div className="mt-2 flex gap-4 text-sm font-semibold">
-            <button type="button" name={name} className="text-accent hover:underline" onClick={() => setIsOpen(true)}>
+            <button type="button" name={name} className="tap text-accent hover:underline" onClick={() => setIsOpen(true)}>
               Ndrysho foton
             </button>
-            <button type="button" className="text-danger hover:underline" onClick={() => onChange(null)}>
+            <button type="button" className="tap text-danger hover:underline" onClick={() => onChange(null)}>
               Hiq foton
             </button>
           </div>
@@ -183,7 +183,7 @@ export function PhotoListField({ name, label, items, onChange }: { name: string;
   return (
     <div role="group" aria-label={label}>
       <p className="mb-2 text-sm font-semibold">{label}</p>
-      <ul className="mb-3 grid grid-cols-2 gap-4 sm:grid-cols-3">
+      <ul className="mb-3 grid gap-4 min-[22.5rem]:grid-cols-2 sm:grid-cols-3">
         {items.map((id, index) => (
           <li key={index}>
             <img src={thumbnail(id)} alt="" className="aspect-[3/2] w-full rounded-md border border-line object-cover" />

@@ -44,15 +44,15 @@ function Detail({ saved }: { saved: Lead }) {
     }
   }
 
-  const contact = 'inline-flex min-h-9 items-center gap-3 wrap-anywhere text-accent hover:underline';
+  const contact = 'inline-flex min-h-9 max-lg:min-h-11 items-center gap-3 wrap-anywhere text-accent hover:underline';
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
       <div className="space-y-6">
         <Panel title={lead.name} aside={<span className="text-sm whitespace-nowrap text-muted">{formatDateTime(lead.createdAt)}</span>}>
           <div className="space-y-4 p-5">
             <div className="flex flex-wrap gap-x-8">
-              {lead.email && <a href={`mailto:${encodeURIComponent(lead.email).replace('%40', '@')}`} className={contact}><Mail size={16} aria-hidden /> {lead.email}</a>}
-              {lead.phone && <a href={`tel:${lead.phone.replace(/[^+\d]/g, '')}`} className={contact}><Phone size={16} aria-hidden /> {lead.phone}</a>}
+              {lead.email && <a href={`mailto:${encodeURIComponent(lead.email).replace('%40', '@')}`} className={contact}><Mail size={16} aria-hidden className="shrink-0" /> {lead.email}</a>}
+              {lead.phone && <a href={`tel:${lead.phone.replace(/[^+\d]/g, '')}`} className={contact}><Phone size={16} aria-hidden className="shrink-0" /> {lead.phone}</a>}
             </div>
             <p><span className="text-muted">Shërbimi:</span> {lead.service ?? 'Pa shërbim'}</p>
             <p className="border-t border-line pt-4 wrap-anywhere whitespace-pre-line">{lead.message}</p>
@@ -69,14 +69,14 @@ function Detail({ saved }: { saved: Lead }) {
         <fieldset disabled={isSaving} className="p-5">
           <legend className="sr-only">Statusi i kërkesës</legend>
           {LEAD_STATUSES.map((status) => (
-            <label key={status} className="flex min-h-10 items-center gap-3">
+            <label key={status} className="flex min-h-10 max-lg:min-h-11 items-center gap-3">
               <input type="radio" name="status" value={status} checked={lead.status === status} onChange={() => update({ status })} className="size-4 accent-accent" />
               {sq.leadStatus[status]}
             </label>
           ))}
         </fieldset>
         <div className="border-t border-line px-5 py-3 text-sm font-semibold">
-          <button type="button" className="text-danger hover:underline" onClick={remove}>Fshij përgjithmonë</button>
+          <button type="button" className="tap text-danger hover:underline" onClick={remove}>Fshij përgjithmonë</button>
         </div>
       </Panel>
     </div>

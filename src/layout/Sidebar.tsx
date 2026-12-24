@@ -32,7 +32,7 @@ export function Sidebar() {
                         to={child.to}
                         end
                         className={({ isActive }) =>
-                          `flex min-h-9 items-center pr-4 pl-[3.2rem] text-sm outline-offset-[-2px] focus-visible:outline-white ${isActive ? 'font-semibold text-white' : 'text-white/75 hover:text-white'}`
+                          `flex min-h-9 max-lg:min-h-11 items-center pr-4 pl-[3.2rem] text-sm outline-offset-[-2px] focus-visible:outline-white ${isActive ? 'font-semibold text-white' : 'text-white/75 hover:text-white'}`
                         }
                       >
                         {child.label}

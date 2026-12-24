@@ -49,9 +49,9 @@ export function Leads() {
             </thead>
             <tbody>
               {data.items.map((lead) => (
-                <tr key={lead.id} className="border-b border-line last:border-0 hover:bg-canvas/60 max-md:grid max-md:gap-1 max-md:p-4">
+                <tr key={lead.id} className="border-b border-line last:border-0 hover:bg-canvas/60 max-md:relative max-md:grid max-md:gap-1 max-md:p-4">
                   <td className={`${cell} md:w-60 md:pl-5`}>
-                    <Link to={`/kerkesat/${lead.id}`} className="font-semibold wrap-anywhere text-accent hover:underline">{lead.name}</Link>
+                    <Link to={`/kerkesat/${lead.id}`} className="font-semibold wrap-anywhere text-accent hover:underline max-md:after:absolute max-md:after:inset-0">{lead.name}</Link>
                     <span className="block text-sm wrap-anywhere text-muted">{lead.phone ?? lead.email}</span>
                   </td>
                   <td className={cell}>

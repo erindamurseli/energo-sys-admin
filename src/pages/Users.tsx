@@ -97,7 +97,7 @@ function UserDialog({ user, onClose, onSaved }: { user: UserAccount | null; onCl
                   />
                   <button
                     type="button"
-                    className="text-sm font-semibold text-accent hover:underline"
+                    className="tap text-sm font-semibold text-accent hover:underline"
                     onClick={() => {
                       setPassword(randomPassword());
                       setGenerated(generated + 1);
@@ -167,7 +167,7 @@ function UserList() {
             </thead>
             <tbody>
               {data.map((user) => (
-                <tr key={user.id} className="border-b border-line last:border-0 hover:bg-canvas/60 max-md:relative max-md:block max-md:p-4 max-md:pr-24">
+                <tr key={user.id} className="border-b border-line last:border-0 hover:bg-canvas/60 max-md:relative max-md:block max-md:p-4 max-md:pr-26">
                   <td className={`${cell} pl-5 wrap-anywhere`}>
                     <span className="font-semibold">{user.name}</span>{user.id === me.id && <span className="text-sm text-muted"> (ju)</span>}
                     <span className="block text-sm text-muted">{user.email}</span>

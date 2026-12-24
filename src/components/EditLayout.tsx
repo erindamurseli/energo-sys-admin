@@ -4,7 +4,8 @@ import { useSiteAddress } from '../lib/content.ts';
 import type { ContentKind } from '../lib/types.ts';
 import { ConflictNotice } from './ConflictNotice.tsx';
 import { ErrorsContext, TextField } from './fields.tsx';
-import { PublishBox } from './PublishBox.tsx';
+import { PublishBox, PublishButtons } from './PublishBox.tsx';
+import { SaveBar } from './SaveBar.tsx';
 import { Panel } from './ui.tsx';
 
 /** Two columns as in WordPress: content on the left, publishing on the right. */
@@ -59,6 +60,9 @@ export function EditLayout({ kind, editor, main, side }: {
           {side}
         </div>
       </div>
+      <SaveBar isDirty={editor.isDirty}>
+        <PublishButtons isPublished={isPublished} isSaving={isSaving} onSave={editor.save} />
+      </SaveBar>
     </ErrorsContext>
   );
 }
