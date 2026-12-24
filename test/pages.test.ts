@@ -97,3 +97,17 @@ it('finds a photo that only a draft uses', async () => {
   await save({ ...(await open('projektet')), heroId: 'vetem-draft' }, false);
   expect((await send('GET', '/media/vetem-draft')).data.usedIn).toEqual([{ type: 'page', id: 'projektet', title: 'Projektet' }]);
 });
+
+it('edits the main services page, with an optional intro', async () => {
+  const page = await open('sherbimet');
+  expect(page.sections.intro).toEqual({ text: '' });
+  page.title = 'Titull prove';
+  page.sections.intro.text = 'Hyrje prove';
+  const draft = (await save(page, false)).data;
+  expect(await live('sherbimet', 'intro')).toEqual({ text: '' });
+  expect((await save(draft, true)).data).toMatchObject({ title: 'Titull prove', status: 'published' });
+  expect(await live('sherbimet', 'intro')).toEqual({ text: 'Hyrje prove' });
+  const long = await open('sherbimet');
+  long.sections.intro.text = 'a'.repeat(601);
+  expect(Object.keys((await save(long, false)).data.error.fields)).toEqual(['sections.intro.text']);
+});

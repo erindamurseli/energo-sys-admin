@@ -117,6 +117,13 @@ export const sectionEditors: { [Key in SectionKey]: Editor<SectionContent[Key]> 
     note: <>Kartelat ndryshohen te <Link to="/sherbimet" className="text-accent hover:underline">Shërbimet</Link>.</>,
     Fields: Heading,
   },
+  intro: {
+    title: 'Teksti hyrës',
+    note: 'Shfaqet nën titullin e shërbimeve, mbi kartela. Kur është bosh, faqja nuk e shfaq.',
+    Fields: ({ path, value, set }) => (
+      <TextField name={`${path}.text`} label="Teksti" multiline rows={4} max={600} value={value.text} hint="Për link shkruani: [teksti](/kontakti/)" onChange={(text) => set({ text })} />
+    ),
+  },
   process: {
     title: 'Si punojmë',
     Fields: ({ path, value, set }) => (

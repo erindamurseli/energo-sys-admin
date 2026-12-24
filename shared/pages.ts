@@ -41,6 +41,8 @@ const features = z.strictObject({
 });
 const about = z.strictObject({ ...heading, paragraphs, badge: required(60), photo: mediaId, photoSmall: mediaId, action });
 const plainHeading = z.strictObject(heading);
+/** Optional: the site leaves out an empty text. */
+const intro = z.strictObject({ text: text(600) });
 const process = z.strictObject({
   steps: z.array(z.strictObject({ title: required(60), text: required(200) })).min(1).max(8),
   places: z.array(z.strictObject({ icon, label: required(30) })).min(1).max(6),
@@ -94,7 +96,7 @@ export const pageSchemas = {
     z.null(),
   ),
   'rreth-nesh': page({ about, process, why, stats, offers: plainHeading, faq, cta }, photo),
-  sherbimet: page({ services: plainHeading, faq, cta }, photo),
+  sherbimet: page({ services: plainHeading, intro, faq, cta }, photo),
   projektet: page({ gallery: headingAction, cta }, photo),
   blog: page({ listing: z.strictObject({ title: required(120) }), cta }, photo),
   kontakti: page(
@@ -121,6 +123,7 @@ export interface SectionContent {
   features: z.infer<typeof features>;
   about: z.infer<typeof about>;
   services: z.infer<typeof plainHeading>;
+  intro: z.infer<typeof intro>;
   process: z.infer<typeof process>;
   why: z.infer<typeof why>;
   stats: z.infer<typeof stats>;

@@ -1,22 +1,33 @@
 import { useState } from 'react';
 import { Link, useOutletContext } from 'react-router';
-import { LoadError, Loading, Panel } from '../components/ui.tsx';
+import { LoadError, Loading, Panel, StatusBadge } from '../components/ui.tsx';
 import { sq } from '../i18n/sq.ts';
 import { useLoad } from '../lib/api.ts';
 import { formatDate, thumbnail } from '../lib/format.ts';
 import { useSession } from '../lib/session.ts';
-import type { ServiceSummary } from '../lib/types.ts';
+import type { PageSummary, ServiceSummary } from '../lib/types.ts';
 import { ServiceDeleteDialog } from './ServiceDelete.tsx';
 
 export function Services() {
   const { siteUrl } = useOutletContext<{ siteUrl: string }>();
   const isAdmin = useSession().me.role === 'admin';
   const { data, error, reload } = useLoad<ServiceSummary[]>('/services');
+  const pages = useLoad<PageSummary[]>('/pages');
   const [deleting, setDeleting] = useState<ServiceSummary | null>(null);
   if (error) return <LoadError message={error} onRetry={reload} />;
   if (!data) return <Loading />;
+  const mainPage = pages.data?.find(({ slug }) => slug === 'sherbimet');
   return (
     <div className="space-y-4">
+      <Panel title="Faqja kryesore e shërbimeve" aside={mainPage && <StatusBadge status={mainPage.status} />}>
+        <div className="px-5 py-3">
+          <p className="text-sm text-muted">Titulli, fotoja e ballinës, teksti hyrës, pyetjet, banderola e kontaktit dhe SEO për <span className="whitespace-nowrap">/sherbimet/</span>.</p>
+          <p className="mt-1 flex gap-4 text-sm max-lg:mt-0">
+            <Link to="/faqet/sherbimet" aria-label={`${sq.actions.edit}: Faqja kryesore e shërbimeve`} className="tap text-accent hover:underline">{sq.actions.edit}</Link>
+            <a href={`${siteUrl}/sherbimet/`} target="_blank" rel="noreferrer" aria-label={`${sq.actions.view}: Faqja kryesore e shërbimeve`} className="tap text-accent hover:underline">{sq.actions.view}</a>
+          </p>
+        </div>
+      </Panel>
       <p className="max-w-2xl text-muted">Këto tekste shfaqen në menynë “Shërbimet”, në kartela dhe në faqen e secilit shërbim.</p>
       <Panel>
         <ul>

@@ -33,7 +33,7 @@ function withoutEmptyRows<T>(value: T): T {
 
 /** Detail pages reuse parts of their main page. */
 const alsoShownOn: Partial<Record<PageSlug, string>> = {
-  sherbimet: 'Fotoja e ballinës, kutia e pyetjeve dhe banderola e kontaktit shfaqen edhe te faqja e çdo shërbimi.',
+  sherbimet: 'Titulli i faqes është edhe titulli i madh (H1) në ballinë. Fotoja e ballinës, kutia e pyetjeve dhe banderola e kontaktit shfaqen edhe te faqja e çdo shërbimi.',
   projektet: 'Fotoja e ballinës dhe banderola e kontaktit shfaqen edhe te faqja e çdo projekti.',
   blog: 'Fotoja e ballinës dhe banderola e kontaktit shfaqen edhe te çdo artikull dhe kategori.',
 };
