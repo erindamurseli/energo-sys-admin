@@ -32,7 +32,7 @@ React panel and API for the public site in `../energo-sys-ui`. One Cloudflare Wo
 - Every change runs in one transaction with its `audit_log` row. Updates start with `versionGuard`, so an old copy cannot overwrite a newer one
 - Never put a client's personal data in `audit_log`
 - Delete moves projects and articles to the trash as drafts; restoring keeps them drafts
-- Services and static pages can be edited, not added or removed
+- Static pages can be edited, not added or removed. Services can be edited and deleted (the user's wish, 24 December 2026), not added. Deleting is permanent: projects and articles of the service first move to another one (`moveTo`), customer requests stay without a service, and the last service cannot be deleted
 - Saving a page keeps the edit in `pages.draft` while the live version stays online; publishing writes the page and `page_sections` and clears the draft
 - **Photos without R2** (no payment card): `src/lib/photo.ts` resizes a chosen file in the browser to 480, 850 and 1400 px WebP plus `og.jpg`; the API checks them and saves each as base64 text in `media_files` (D1 allows 2 MB per row, 500 MB per database). The original is not kept. The first library is static files in `../energo-sys-ui/public/media/`, which the panel cannot delete. All photos show from `SITE_URL`, so the website must be deployed before the panel when either changes. `SITE_URL` and `img-src` in `public/_headers` must change together with the website's address
 - Empty facts are stored as NULL, and the site hides them

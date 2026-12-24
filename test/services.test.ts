@@ -1,0 +1,60 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import { count, prepareDatabase, send } from './client.ts';
+
+beforeAll(prepareDatabase);
+
+const slugs = async () => (await send('GET', '/services')).data.map(({ slug }: { slug: string }) => slug);
+const using = (slug: string) => count(`SELECT (SELECT count(*) FROM projects WHERE service_slug = '${slug}') + (SELECT count(*) FROM posts WHERE service_slug = '${slug}') AS n`);
+const remove = (slug: string, moveTo: string | null) => send('DELETE', `/services/${slug}`, { body: { moveTo } });
+
+describe('deleting a service', () => {
+  it('needs a login', async () => {
+    expect((await send('DELETE', '/services/smart-home', { body: { moveTo: null }, headers: { Cookie: null } })).status).toBe(401);
+  });
+
+  it('lists what uses it', async () => {
+    const { status, data } = await send('GET', '/services/smart-home/usage');
+    expect(status).toBe(200);
+    expect(data.usedBy).toHaveLength(await using('smart-home'));
+    expect(data.usedBy.length).toBeGreaterThan(0);
+    expect(data.linkedFrom.some(({ type, id }: { type: string; id: string }) => type === 'service' && id === 'smart-home')).toBe(false);
+    expect((await send('GET', '/services/nope/usage')).status).toBe(404);
+  });
+
+  it('changes nothing without a valid service for its projects and articles', async () => {
+    const before = await using('smart-home');
+    for (const moveTo of [null, 'smart-home', 'nope']) {
+      const { status, data } = await remove('smart-home', moveTo);
+      expect(status).toBe(422);
+      expect(Object.keys(data.error.fields)).toEqual(['moveTo']);
+    }
+    expect(await slugs()).toContain('smart-home');
+    expect(await using('smart-home')).toBe(before);
+  });
+
+  it('moves them, keeps customer requests and records the change', async () => {
+    await count("INSERT INTO quote_requests (name, email, service_slug, message) VALUES ('Klient', 'klient@example.com', 'smart-home', 'Tekst') RETURNING id AS n");
+    const [moving, target] = [await using('smart-home'), await using('instalime-elektrike')];
+    const project = await count("SELECT id AS n FROM projects WHERE service_slug = 'smart-home'");
+    const { data: before } = await send('GET', `/projects/${project}`);
+
+    expect((await remove('smart-home', 'instalime-elektrike')).status).toBe(204);
+    expect(await slugs()).not.toContain('smart-home');
+    expect((await send('GET', '/services/smart-home')).status).toBe(404);
+    expect(await using('instalime-elektrike')).toBe(moving + target);
+    const { data: after } = await send('GET', `/projects/${project}`);
+    expect(after).toMatchObject({ serviceSlug: 'instalime-elektrike', status: before.status, version: before.version + 1 });
+    expect(await count("SELECT count(*) AS n FROM quote_requests WHERE name = 'Klient' AND service_slug IS NULL")).toBe(1);
+    expect(await count("SELECT count(*) AS n FROM audit_log WHERE action = 'delete' AND entity = 'services' AND entity_id = 'smart-home'")).toBe(1);
+    expect((await remove('smart-home', null)).status).toBe(404);
+  });
+
+  it('keeps the last service', async () => {
+    const [last, ...rest] = await slugs();
+    for (const slug of rest) expect((await remove(slug, last)).status).toBe(204);
+    const { status, data } = await remove(last, null);
+    expect(status).toBe(409);
+    expect(data.error.code).toBe('last_service');
+    expect(await slugs()).toEqual([last]);
+  });
+});

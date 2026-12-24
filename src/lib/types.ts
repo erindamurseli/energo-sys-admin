@@ -54,6 +54,18 @@ export interface ServiceSummary {
   updatedAt: string;
 }
 
+export interface UsePlace {
+  type: 'project' | 'post' | 'service' | 'page';
+  id: string;
+  title: string;
+}
+
+/** What a deleted service would affect. */
+export interface ServiceUsage {
+  usedBy: UsePlace[];
+  linkedFrom: UsePlace[];
+}
+
 export interface PageSummary {
   slug: string;
   path: string;

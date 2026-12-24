@@ -1,13 +1,16 @@
+import { useState } from 'react';
 import { Link, useOutletContext } from 'react-router';
 import { LoadError, Loading, Panel } from '../components/ui.tsx';
 import { sq } from '../i18n/sq.ts';
 import { useLoad } from '../lib/api.ts';
 import { formatDate, thumbnail } from '../lib/format.ts';
 import type { ServiceSummary } from '../lib/types.ts';
+import { ServiceDeleteDialog } from './ServiceDelete.tsx';
 
 export function Services() {
   const { siteUrl } = useOutletContext<{ siteUrl: string }>();
   const { data, error, reload } = useLoad<ServiceSummary[]>('/services');
+  const [deleting, setDeleting] = useState<ServiceSummary | null>(null);
   if (error) return <LoadError message={error} onRetry={reload} />;
   if (!data) return <Loading />;
   return (
@@ -26,6 +29,7 @@ export function Services() {
                 <p className="mt-1 flex gap-4 text-sm max-lg:mt-0">
                   <Link to={`/sherbimet/${service.slug}`} aria-label={`${sq.actions.edit}: ${service.title}`} className="tap text-accent hover:underline">{sq.actions.edit}</Link>
                   <a href={`${siteUrl}/sherbimet/${service.slug}/`} target="_blank" rel="noreferrer" aria-label={`${sq.actions.view}: ${service.title}`} className="tap text-accent hover:underline">{sq.actions.view}</a>
+                  <button type="button" aria-label={`Fshi: ${service.title}`} className="tap text-danger hover:underline" onClick={() => setDeleting(service)}>Fshi</button>
                 </p>
               </div>
               <p className="text-sm whitespace-nowrap text-muted max-sm:hidden">Ndryshuar {formatDate(service.updatedAt)}</p>
@@ -33,6 +37,17 @@ export function Services() {
           ))}
         </ul>
       </Panel>
+      {deleting && (
+        <ServiceDeleteDialog
+          service={deleting}
+          others={data.filter(({ slug }) => slug !== deleting.slug)}
+          onClose={() => setDeleting(null)}
+          onDeleted={() => {
+            setDeleting(null);
+            reload();
+          }}
+        />
+      )}
     </div>
   );
 }

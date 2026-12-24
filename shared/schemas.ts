@@ -214,3 +214,6 @@ export function fieldErrors(error: z.ZodError): Record<string, string> {
 export interface ApiError {
   error: { code: string; message: string; fields?: Record<string, string> };
 }
+
+/** `moveTo`: the service that takes over the projects and articles of the deleted one. */
+export const serviceDeleteSchema = z.strictObject({ moveTo: slugSchema.nullable() });

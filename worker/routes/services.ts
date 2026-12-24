@@ -1,9 +1,9 @@
 import { Hono } from 'hono';
-import { serviceSchema, versionSchema } from '../../shared/schemas.ts';
+import { serviceDeleteSchema, serviceSchema, versionSchema } from '../../shared/schemas.ts';
 import { missingPhotos } from '../db/content.ts';
 import { audit, NOW, transact, versionGuard } from '../db/shared.ts';
 import type { AppEnv } from '../env.ts';
-import { invalid, notFound } from '../errors.ts';
+import { ApiFailure, invalid, notFound } from '../errors.ts';
 import { readJson } from '../input.ts';
 
 async function loadService(db: D1Database, slug: string) {
@@ -26,7 +26,38 @@ async function loadService(db: D1Database, slug: string) {
   };
 }
 
-/** Edit only: adding or removing a service would also change the menu and page addresses. */
+type Place = { type: 'project' | 'post' | 'service' | 'page'; id: string; title: string };
+
+/** Projects and articles of the service, including drafts and trash: the database refuses to delete it while they point to it. */
+const usedBy = (db: D1Database, slug: string) =>
+  db
+    .prepare(
+      `SELECT 'project' AS type, CAST(id AS TEXT) AS id, title FROM projects WHERE service_slug = ?1
+       UNION ALL
+       SELECT 'post', CAST(id AS TEXT), title FROM posts WHERE service_slug = ?1`,
+    )
+    .bind(slug)
+    .all<Place>()
+    .then(({ results }) => results);
+
+/** Texts and buttons with a link to the page of the service. */
+const linkedFrom = (db: D1Database, slug: string) =>
+  db
+    .prepare(
+      `SELECT 'page' AS type, slug AS id, title FROM pages
+         WHERE instr(coalesce(draft, ''), ?1) OR EXISTS (SELECT 1 FROM page_sections WHERE page_slug = pages.slug AND instr(content, ?1))
+       UNION ALL
+       SELECT 'service', slug, title FROM services WHERE slug <> ?2 AND instr(page, ?1)
+       UNION ALL
+       SELECT 'project', CAST(id AS TEXT), title FROM projects WHERE instr(overview || challenge || solution || steps, ?1)
+       UNION ALL
+       SELECT 'post', CAST(id AS TEXT), title FROM posts WHERE instr(body, ?1)`,
+    )
+    .bind(`/sherbimet/${slug}/`, slug)
+    .all<Place>()
+    .then(({ results }) => results);
+
+/** Edit and delete. A new service needs a complete page, so the panel cannot add one yet. */
 export const services = new Hono<AppEnv>()
   .get('/', async (c) => {
     const { results } = await c.env.DB.prepare(
@@ -36,6 +67,33 @@ export const services = new Hono<AppEnv>()
     return c.json(results);
   })
   .get('/:slug', async (c) => c.json(await loadService(c.env.DB, c.req.param('slug'))))
+  .get('/:slug/usage', async (c) => {
+    const slug = c.req.param('slug');
+    await loadService(c.env.DB, slug);
+    const [users, links] = await Promise.all([usedBy(c.env.DB, slug), linkedFrom(c.env.DB, slug)]);
+    return c.json({ usedBy: users, linkedFrom: links });
+  })
+  .delete('/:slug', async (c) => {
+    const slug = c.req.param('slug');
+    const db = c.env.DB;
+    const { moveTo } = await readJson(c, serviceDeleteSchema);
+    const { title } = await loadService(db, slug);
+    const { results } = await db.prepare('SELECT slug FROM services WHERE slug <> ?').bind(slug).all<{ slug: string }>();
+    if (!results.length) throw new ApiFailure(409, 'last_service', 'Ky është shërbimi i fundit dhe nuk fshihet.');
+    const isValid = results.some((other) => other.slug === moveTo);
+    if (moveTo ? !isValid : (await usedBy(db, slug)).length) throw invalid({ moveTo: 'Zgjidhni një shërbim.' });
+    // Customer requests stay; the database only clears their service.
+    await transact(db, [
+      ...(moveTo
+        ? ['projects', 'posts'].map((table) =>
+            db.prepare(`UPDATE ${table} SET service_slug = ?, version = version + 1, updated_at = ${NOW} WHERE service_slug = ?`).bind(moveTo, slug),
+          )
+        : []),
+      db.prepare('DELETE FROM services WHERE slug = ?').bind(slug),
+      audit(c, 'delete', 'services', slug, { title, movedTo: moveTo }),
+    ]);
+    return c.body(null, 204);
+  })
   .put('/:slug', async (c) => {
     const slug = c.req.param('slug');
     const db = c.env.DB;
