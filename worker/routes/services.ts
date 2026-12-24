@@ -5,6 +5,7 @@ import { audit, NOW, transact, versionGuard } from '../db/shared.ts';
 import type { AppEnv } from '../env.ts';
 import { ApiFailure, invalid, notFound } from '../errors.ts';
 import { readJson } from '../input.ts';
+import { requireAdmin } from '../middleware/auth.ts';
 
 async function loadService(db: D1Database, slug: string) {
   const row = await db.prepare('SELECT * FROM services WHERE slug = ?').bind(slug).first<Record<string, unknown>>();
@@ -73,7 +74,7 @@ export const services = new Hono<AppEnv>()
     const [users, links] = await Promise.all([usedBy(c.env.DB, slug), linkedFrom(c.env.DB, slug)]);
     return c.json({ usedBy: users, linkedFrom: links });
   })
-  .delete('/:slug', async (c) => {
+  .delete('/:slug', requireAdmin, async (c) => {
     const slug = c.req.param('slug');
     const db = c.env.DB;
     const { moveTo } = await readJson(c, serviceDeleteSchema);

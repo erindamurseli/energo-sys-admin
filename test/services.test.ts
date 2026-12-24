@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { count, prepareDatabase, send } from './client.ts';
+import { addUser, count, login, prepareDatabase, send } from './client.ts';
 
 beforeAll(prepareDatabase);
 
@@ -10,6 +10,15 @@ const remove = (slug: string, moveTo: string | null) => send('DELETE', `/service
 describe('deleting a service', () => {
   it('needs a login', async () => {
     expect((await send('DELETE', '/services/smart-home', { body: { moveTo: null }, headers: { Cookie: null } })).status).toBe(401);
+  });
+
+  it('is only for administrators', async () => {
+    await addUser('redaktor@example.com', 'editor');
+    const { cookie } = await login('redaktor@example.com');
+    const { status } = await send('DELETE', '/services/smart-home', { body: { moveTo: 'instalime-elektrike' }, headers: { Cookie: cookie } });
+    expect(status).toBe(403);
+    expect(await slugs()).toContain('smart-home');
+    expect((await send('GET', '/services/smart-home', { headers: { Cookie: cookie } })).status).toBe(200);
   });
 
   it('lists what uses it', async () => {

@@ -26,7 +26,7 @@ React panel and API for the public site in `../energo-sys-ui`. One Cloudflare Wo
 
 - **Login:** email and password. Hashes are PBKDF2 (`shared/password.ts`); 100 000 rounds is the most Workers allow, so passwords need 12 characters. The cookie is `__Host-`, HttpOnly, Secure, SameSite=Lax and lasts 7 days; the database keeps only its hash
 - Every request reads the user from the database (`worker/db/sessions.ts`), so a disabled account or a changed role counts at once. In `worker/index.ts`, routes after `requireUser` need a session
-- Only admins manage users and Cilësimet (`requireAdmin`). Nobody can disable, demote or delete their own account, so one admin always remains
+- Only admins manage users and Cilësimet, and delete services (`requireAdmin`). Nobody can disable, demote or delete their own account, so one admin always remains
 - Login limits: `LOGIN_LIMIT` per visitor, `ACCOUNT_LIMIT` per account
 - Never put a password in Git, `audit_log`, a log or a command's arguments
 - Every change runs in one transaction with its `audit_log` row. Updates start with `versionGuard`, so an old copy cannot overwrite a newer one
