@@ -9,9 +9,10 @@ import { PhotoField } from '../components/MediaPicker.tsx';
 import { SeoFields } from '../components/SeoFields.tsx';
 import { LoadError, Loading, Panel } from '../components/ui.tsx';
 import { api, useLoad } from '../lib/api.ts';
+import { servicePath } from '../lib/format.ts';
 import { useForm } from '../lib/useForm.ts';
 
-type SavedService = ServiceInput & { slug: string; version: number; updatedAt: string };
+type SavedService = ServiceInput & { slug: string; parentSlug: string | null; version: number; updatedAt: string };
 
 const filled = (items: string[]) => items.filter((item) => item.trim());
 const hasText = (item: { title: string; text: string }) => Boolean(item.title.trim() || item.text.trim());
@@ -30,7 +31,7 @@ const clean = (service: ServiceInput): ServiceInput => ({
   },
 });
 
-const fieldsOf = ({ slug: _slug, version: _version, updatedAt: _updatedAt, ...fields }: SavedService): ServiceInput => fields;
+const fieldsOf = ({ slug: _slug, parentSlug: _parentSlug, version: _version, updatedAt: _updatedAt, ...fields }: SavedService): ServiceInput => fields;
 
 function Form({ saved }: { saved: SavedService }) {
   const { siteUrl } = useOutletContext<{ siteUrl: string }>();
@@ -48,7 +49,7 @@ function Form({ saved }: { saved: SavedService }) {
   const { value: service, change } = form;
   const { page } = service;
   const changePage = (changes: Partial<ServiceInput['page']>) => change({ page: { ...page, ...changes } });
-  const address = `${siteUrl}/sherbimet/${saved.slug}/`;
+  const address = `${siteUrl}${servicePath(saved)}`;
 
   return (
     <FormLayout
@@ -75,6 +76,7 @@ function Form({ saved }: { saved: SavedService }) {
     >
       <Panel title="Menyja dhe kartela">
         <div className="space-y-5 p-5">
+          {saved.parentSlug && <p className="rounded-md bg-canvas p-3 text-sm text-muted">Kjo faqe shfaqet si link i vogël nën shërbimet kryesore. Rreshti në meny, etiketa, përshkrimi dhe ikona ruhen, por nuk shfaqen në faqe.</p>}
           <TextField name="title" label="Emri i shërbimit" max={120} value={service.title} onChange={(title) => change({ title })} hint={<span className="break-all">{address}</span>} />
           <TextField name="menuText" label="Rreshti në meny" max={80} value={service.menuText} onChange={(menuText) => change({ menuText })} hint="Shfaqet nën emrin, te menyja “Shërbimet”." />
           <TextField name="label" label="Etiketa e shkurtër" max={40} value={service.label} onChange={(label) => change({ label })} hint="Një fjalë, p.sh. “Projektim”." />

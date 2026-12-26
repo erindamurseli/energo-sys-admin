@@ -28,13 +28,13 @@ describe('existing content', () => {
 
   it('every service can be opened and saved without changes', async () => {
     const { data: list } = await send('GET', '/services');
-    expect(list).toHaveLength(4);
+    expect(list).toHaveLength(10);
     for (const { slug } of list) {
       const { data: before } = await send('GET', `/services/${slug}`);
-      const { slug: _slug, updatedAt: _updated, ...body } = before;
+      const { slug: _slug, parentSlug: _parent, updatedAt: _updated, ...body } = before;
       const { status, data: after } = await send('PUT', `/services/${slug}`, { body });
       expect(status, JSON.stringify(after)).toBe(200);
-      expect(after.page).toEqual(before.page);
+      expect({ ...after, version: 1, updatedAt: '' }).toEqual({ ...before, version: 1, updatedAt: '' });
       expect((await send('PUT', `/services/${slug}`, { body })).status).toBe(409);
     }
   });

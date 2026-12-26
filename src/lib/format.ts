@@ -17,4 +17,7 @@ export const slugify = (text: string) =>
     .slice(0, 80)
     .replace(/^-|-$/g, '');
 
+/** The website sends `/sherbimet/<slug>/` on to the short address of a main service. */
+export const servicePath = ({ slug, parentSlug }: { slug: string; parentSlug: string | null }) => (parentSlug ? `/${slug}/` : `/sherbimet/${slug}/`);
+
 export const thumbnail = (mediaId: string) => `/api/media/${mediaId}/thumb`;

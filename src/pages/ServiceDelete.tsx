@@ -20,13 +20,16 @@ function Places({ items }: { items: UsePlace[] }) {
   );
 }
 
-/** A published project or article must have a service, so the ones that use this service move to another. */
+/** What uses this service moves to another one. Pages inside it can only move to a main service. */
 export function ServiceDeleteDialog({ service, others, onClose, onDeleted }: { service: ServiceSummary; others: ServiceSummary[]; onClose: () => void; onDeleted: () => void }) {
   const { notify } = useFeedback();
   const { data: usage, error, reload } = useLoad<ServiceUsage>(`/services/${service.slug}/usage`);
   const [moveTo, setMoveTo] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isDeleting, setIsDeleting] = useState(false);
+
+  const hasPages = usage?.usedBy.some(({ type }) => type === 'service');
+  const targets = others.filter(({ parentSlug }) => !(hasPages && parentSlug));
 
   async function remove() {
     if (usage!.usedBy.length && !moveTo) return setErrors({ moveTo: 'Zgjidhni një shërbim.' });
@@ -56,10 +59,10 @@ export function ServiceDeleteDialog({ service, others, onClose, onDeleted }: { s
           {usage && usage.usedBy.length > 0 && (
             <>
               <div className="text-sm">
-                <p className="font-semibold">E përdorin këto projekte dhe artikuj:</p>
+                <p className="font-semibold">E përdorin këto projekte, artikuj ose faqe shërbimesh:</p>
                 <Places items={usage.usedBy} />
               </div>
-              <SelectField name="moveTo" label="Zhvendosi te shërbimi" placeholder="Zgjidhni shërbimin" value={moveTo} onChange={setMoveTo} options={others.map(({ slug, title }) => ({ value: slug, label: title }))} />
+              <SelectField name="moveTo" label="Zhvendosi te shërbimi" placeholder="Zgjidhni shërbimin" value={moveTo} onChange={setMoveTo} options={targets.map(({ slug, title }) => ({ value: slug, label: title }))} />
             </>
           )}
           {usage && usage.linkedFrom.length > 0 && (

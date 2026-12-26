@@ -58,6 +58,24 @@ describe('deleting a service', () => {
     expect((await remove('smart-home', null)).status).toBe(404);
   });
 
+  it('moves the pages inside it, only to a main service', async () => {
+    const inside = async (slug: string) => (await send('GET', '/services')).data.filter(({ parentSlug }: { parentSlug: string }) => parentSlug === slug).map(({ slug }: { slug: string }) => slug);
+    expect(await inside('sisteme-te-sigurise')).toEqual(['sisteme-alarmi']);
+    const { data } = await send('GET', '/services/sisteme-te-sigurise/usage');
+    expect(data.usedBy).toContainEqual({ type: 'service', id: 'sisteme-alarmi', title: 'Sisteme alarmi' });
+    for (const moveTo of [null, 'sisteme-alarmi', 'elektricist']) expect((await remove('sisteme-te-sigurise', moveTo)).status).toBe(422);
+    expect((await remove('sisteme-te-sigurise', 'projektime-matje-elektrike')).status).toBe(204);
+    expect(await inside('projektime-matje-elektrike')).toEqual(['matje-elektrike', 'sisteme-alarmi']);
+  });
+
+  it('finds links to the short address, and deletes a page inside a service', async () => {
+    const { data } = await send('GET', '/services/elektricist/usage');
+    expect(data.usedBy).toEqual([]);
+    expect((await send('GET', '/services/riparime-elektrike/usage')).data.linkedFrom).toContainEqual({ type: 'service', id: 'elektricist', title: 'Elektricist' });
+    expect((await remove('elektricist', null)).status).toBe(204);
+    expect(await slugs()).toContain('instalime-elektrike');
+  });
+
   it('keeps the last service', async () => {
     const [last, ...rest] = await slugs();
     for (const slug of rest) expect((await remove(slug, last)).status).toBe(204);

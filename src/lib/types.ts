@@ -48,6 +48,8 @@ export interface Tag {
 
 export interface ServiceSummary {
   slug: string;
+  /** The main service this page belongs to; `null` for a main service. */
+  parentSlug: string | null;
   title: string;
   menuText: string;
   photoId: string;

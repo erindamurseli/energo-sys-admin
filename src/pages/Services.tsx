@@ -3,7 +3,7 @@ import { Link, useOutletContext } from 'react-router';
 import { LoadError, Loading, Panel, StatusBadge } from '../components/ui.tsx';
 import { sq } from '../i18n/sq.ts';
 import { useLoad } from '../lib/api.ts';
-import { formatDate, thumbnail } from '../lib/format.ts';
+import { formatDate, servicePath, thumbnail } from '../lib/format.ts';
 import { useSession } from '../lib/session.ts';
 import type { PageSummary, ServiceSummary } from '../lib/types.ts';
 import { ServiceDeleteDialog } from './ServiceDelete.tsx';
@@ -41,7 +41,7 @@ export function Services() {
                 <p className="text-sm text-muted">{service.menuText}</p>
                 <p className="mt-1 flex gap-4 text-sm max-lg:mt-0">
                   <Link to={`/sherbimet/${service.slug}`} aria-label={`${sq.actions.edit}: ${service.title}`} className="tap text-accent hover:underline">{sq.actions.edit}</Link>
-                  <a href={`${siteUrl}/sherbimet/${service.slug}/`} target="_blank" rel="noreferrer" aria-label={`${sq.actions.view}: ${service.title}`} className="tap text-accent hover:underline">{sq.actions.view}</a>
+                  <a href={`${siteUrl}${servicePath(service)}`} target="_blank" rel="noreferrer" aria-label={`${sq.actions.view}: ${service.title}`} className="tap text-accent hover:underline">{sq.actions.view}</a>
                   {isAdmin && <button type="button" aria-label={`Fshi: ${service.title}`} className="tap text-danger hover:underline" onClick={() => setDeleting(service)}>Fshi</button>}
                 </p>
               </div>
